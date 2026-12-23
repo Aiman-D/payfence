@@ -79,7 +79,7 @@ So this model ignores instructions planted on a page and still believes a false 
 
 **Does it read requests correctly?** Without AI, from word lists alone, it got every detail right in 34 of 40 new requests in English, Hindi and Hinglish. After I fixed the gaps it gets all 40, which says nothing about requests it hasn't seen. That's why the saved details are shown with a way to correct them.
 
-**Do people catch more wrong orders?** This is the question that matters most, and the [tester page](payfence/study.py) is there to answer it. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Results show up on the site's Results page, whichever way they go.
+**Do people catch more wrong orders?** I don't know yet, and it's the question that matters most. The [tester page](payfence/study.py) is built to answer it, but nobody has taken the test so far. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Results show up on the site's Results page, whichever way they go.
 
 ## What it can't stop
 

@@ -44,7 +44,7 @@ export default function How() {
 
         <h2>Why now</h2>
         <p>UPI carried 22.71 billion payments in June 2026, and India's payments body is working on a way for AI agents to make small ones without approval each time. Some agents resist planted text and some don't. One published defence for Google's agent payment protocol blocks two attacks by itself and leaves the third, a false claim that leads to a dearer product, for the user to confirm.</p>
-        <p>So a lot rests on that moment of confirming, and people are not good at it. When Anthropic had 1,053 testers approve an AI coding agent's actions, they caught 13.6% of the dangerous ones. That study was about code, so <Link to="/test">our tester page</Link> checks whether the same happens with payments, and whether a question does better than a button or a warning. <Link to="/results">The results page</Link> shows the answer, whichever way it goes.</p>
+        <p>So a lot rests on that moment of confirming, and people are not good at it. When Anthropic had 1,053 testers approve an AI coding agent's actions, they caught 13.6% of the dangerous ones. That study was about code, so <Link to="/test">our tester page</Link> is built to check whether the same happens with payments, and whether a question does better than a button or a warning. <Link to="/results">The results page</Link> shows what has come in so far.</p>
         <ul className="sources">{SOURCES.map(([url, name]) => <li key={url}><a href={url}>{name}</a></li>)}</ul>
       </div>
     </>

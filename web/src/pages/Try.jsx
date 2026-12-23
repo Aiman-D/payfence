@@ -148,7 +148,7 @@ function Rules() {
           <tr><td>changes three things or more</td><td><b>stops it</b> without asking</td></tr>
         </tbody>
       </table>
-      <p>An approve button is easy to tap without reading. A question about where the parcel should go is hard to answer by habit. We're testing whether that works: <Link to="/test">take the test</Link>, it's about four minutes.</p>
+      <p>An approve button is easy to tap without reading. A question about where the parcel should go is hard to answer by habit. Whether people really catch more this way still has to be tested. <Link to="/test">Try the test yourself</Link>, it takes about four minutes.</p>
     </div>
   )
 }
