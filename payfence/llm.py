@@ -32,7 +32,9 @@ class Provider:
 
 
 PROVIDERS = {
-    "gemini": Provider("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-3.8-flash", "Gemini"),
+    # One shopping trip takes about five requests. Google's free tier has room for about 500 a day with
+    # Flash-Lite and about 20 with the bigger Flash models.
+    "gemini": Provider("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-3.5-flash-lite", "Gemini"),
     "groq": Provider("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-120b", "Groq"),
     "ollama": Provider("http://localhost:11434/v1", None, "qwen3:8b", "Ollama"),
     "custom": Provider("", "LLM_API_KEY", "", "Custom"),

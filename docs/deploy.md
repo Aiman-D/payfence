@@ -32,5 +32,5 @@ Free databases on Render are deleted after about a month. Before then, copy `ADM
 
 ## Limits to know about
 
-- The live AI is held to 2 runs a minute and 60 a day, to stay inside the free tier. Change `LIVE_RUNS_PER_MINUTE` and `LIVE_RUNS_PER_DAY` if your key allows more. When the limit is used up, the site plays a recording or uses the scripted agent, and says so.
+- The live AI is Gemini 3.5 Flash-Lite, held to 2 runs a minute and 60 a day. A run takes about five requests, and in late 2026 people saw about 500 free requests a day for that model and only 20 for the bigger Flash models. Your own numbers are on the rate limit page in Google AI Studio. Change `LIVE_RUNS_PER_MINUTE` and `LIVE_RUNS_PER_DAY` if your key allows more. When the limit is used up, the site plays a recording or uses the scripted agent, and says so.
 - Limits are counted in memory, so they reset when the app restarts, and they only work with one copy of the app running.
