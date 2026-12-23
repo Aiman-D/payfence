@@ -8,7 +8,7 @@ This uses [Render](https://render.com), which reads `render.yaml` and sets up th
 
    | Name | What to enter |
    | --- | --- |
-   | `STUDY_CODE` | A word for your tester link, such as `friends26`. Only visits with this code count. |
+   | `STUDY_CODE` | Random letters for your tester link, such as `hjwtzcrk`. Only visits with this code count, so pick something nobody would guess. |
    | `GEMINI_API_KEY` | A free key from [Google AI Studio](https://aistudio.google.com/apikey). Leave it empty and the site uses the scripted agent and recordings. |
    | `VITE_REPOSITORY` | The address of your GitHub repository. The site links to it at the bottom of every page. |
 

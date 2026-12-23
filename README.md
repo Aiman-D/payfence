@@ -6,7 +6,7 @@
 
 Built for ForgeHacks, December 2026, in the AI + Cybersecurity track. Every shop, product, address and payment in it is made up.
 
-- Live site: _add the link after deploying_
+- Live site: https://payfence.onrender.com (free hosting, so the first visit can take a minute to load)
 - Demo video: _add the link_
 
 ## The problem

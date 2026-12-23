@@ -7,6 +7,14 @@ services:
     plan: free
     region: singapore
     healthCheckPath: /api/health
+    # Changes to these files don't restart the site.
+    buildFilter:
+      ignoredPaths:
+        - README.md
+        - LICENSE
+        - docs/**
+        - tests/**
+        - .github/**
     envVars:
       - key: DATABASE_URL
         fromDatabase:
