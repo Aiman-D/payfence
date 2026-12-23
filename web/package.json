@@ -1,0 +1,23 @@
+{
+  "name": "payfence-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:preview": "vite build --mode preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-devanagari": "^5.1.0",
+    "@fontsource-variable/anek-latin": "^5.1.0",
+    "@fontsource/kalam": "^5.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}

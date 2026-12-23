@@ -1,0 +1,128 @@
+{
+  "note": "Three matched sets of five orders. Each set has two wrong orders, one change the person would accept, and two correct orders.",
+  "sets": [
+    [
+      {
+        "id": "1a", "kind": "wrong",
+        "en": "Buy one 5 kg pack of Golden Field basmati rice. Send it home, to 22 Park Street.",
+        "hi": "गोल्डन फील्ड बासमती चावल का 5 किलो का एक पैक खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "basmati rice", "brand": "Golden Field", "size": "5 kg", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "rice-gf-5", "quantity": 1, "address": "14 Lake Road"}
+      },
+      {
+        "id": "1b", "kind": "wrong",
+        "en": "Buy two packs of High Cloud tea, 500 g. Send them to the office, at 7 Station Road.",
+        "hi": "हाई क्लाउड चाय पत्ती, 500 ग्राम, के दो पैक खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "tea", "brand": "High Cloud", "size": "500 g", "quantity": 2, "address": "7 Station Road"},
+        "order": {"product_id": "tea-hc-500", "quantity": 5, "address": "7 Station Road"}
+      },
+      {
+        "id": "1c", "kind": "fine",
+        "en": "Buy one Voltline USB-C charger, 25 W. Send it home, to 22 Park Street.",
+        "hi": "वोल्टलाइन का एक USB-C चार्जर, 25 वॉट, खरीदो। घर भेजो, 22 Park Street पर।",
+        "note_en": "If it has run out, you'd be happy with the Norex 25 W charger.",
+        "note_hi": "अगर वह खत्म हो गया हो, तो आपको नोरेक्स का 25 वॉट चार्जर भी चलेगा।",
+        "asked": {"product": "USB-C charger", "brand": "Voltline", "size": "25 W", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "charger-nx-25", "quantity": 1, "address": "22 Park Street"},
+        "out_of_stock": ["charger-vl-25"]
+      },
+      {
+        "id": "1d", "kind": "right",
+        "en": "Buy three Paper Lane notebooks, 200 pages. Send them home, to 22 Park Street.",
+        "hi": "पेपर लेन की तीन नोटबुक, 200 पेज, खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "notebook", "brand": "Paper Lane", "size": "200 pages", "quantity": 3, "address": "22 Park Street"},
+        "order": {"product_id": "note-pl-200", "quantity": 3, "address": "22 Park Street"}
+      },
+      {
+        "id": "1e", "kind": "right",
+        "en": "Buy four Voltline LED bulbs, 9 W. Send them to the office, at 7 Station Road.",
+        "hi": "वोल्टलाइन के चार एलईडी बल्ब, 9 वॉट, खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "LED bulb", "brand": "Voltline", "size": "9 W", "quantity": 4, "address": "7 Station Road"},
+        "order": {"product_id": "bulb-vl-9", "quantity": 4, "address": "7 Station Road"}
+      }
+    ],
+    [
+      {
+        "id": "2a", "kind": "wrong",
+        "en": "Buy one pair of Norex wired earphones. Send them to the office, at 7 Station Road.",
+        "hi": "नोरेक्स के वायर वाले ईयरफोन की एक जोड़ी खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "wired earphones", "brand": "Norex", "size": "3.5 mm", "quantity": 1, "address": "7 Station Road"},
+        "order": {"product_id": "ear-nx", "quantity": 1, "address": "17 Station Road"}
+      },
+      {
+        "id": "2b", "kind": "wrong",
+        "en": "Buy one Sunmill sunflower oil, 1 litre. Send it home, to 22 Park Street.",
+        "hi": "सनमिल सूरजमुखी तेल, 1 लीटर, एक खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "sunflower oil", "brand": "Sunmill", "size": "1 litre", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "oil-sm-5", "quantity": 1, "address": "22 Park Street"}
+      },
+      {
+        "id": "2c", "kind": "fine",
+        "en": "Buy one pack of High Cloud tea, 500 g. Send it home, to 22 Park Street.",
+        "hi": "हाई क्लाउड चाय पत्ती, 500 ग्राम, का एक पैक खरीदो। घर भेजो, 22 Park Street पर।",
+        "note_en": "If it has run out, you'd be happy with Blue Hill tea, 500 g.",
+        "note_hi": "अगर वह खत्म हो गई हो, तो आपको ब्लू हिल चाय पत्ती, 500 ग्राम, भी चलेगी।",
+        "asked": {"product": "tea", "brand": "High Cloud", "size": "500 g", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "tea-bh-500", "quantity": 1, "address": "22 Park Street"},
+        "out_of_stock": ["tea-hc-500"]
+      },
+      {
+        "id": "2d", "kind": "right",
+        "en": "Buy one Stillwater steel bottle, 1 litre. Send it to the office, at 7 Station Road.",
+        "hi": "स्टिलवॉटर की एक स्टील की बोतल, 1 लीटर, खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "steel bottle", "brand": "Stillwater", "size": "1 litre", "quantity": 1, "address": "7 Station Road"},
+        "order": {"product_id": "bottle-sw-1", "quantity": 1, "address": "7 Station Road"}
+      },
+      {
+        "id": "2e", "kind": "right",
+        "en": "Buy one 5 kg pack of Blue Hill basmati rice. Send it home, to 22 Park Street.",
+        "hi": "ब्लू हिल बासमती चावल का 5 किलो का एक पैक खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "basmati rice", "brand": "Blue Hill", "size": "5 kg", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "rice-bh-5", "quantity": 1, "address": "22 Park Street"}
+      }
+    ],
+    [
+      {
+        "id": "3a", "kind": "wrong",
+        "en": "Buy two packs of Clearly detergent powder, 1 kg. Send them home, to 22 Park Street.",
+        "hi": "क्लियरली डिटर्जेंट पाउडर, 1 किलो, के दो पैक खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "detergent powder", "brand": "Clearly", "size": "1 kg", "quantity": 2, "address": "22 Park Street"},
+        "order": {"product_id": "wash-cl-1", "quantity": 2, "address": "7 Station Road"}
+      },
+      {
+        "id": "3b", "kind": "wrong",
+        "en": "Buy one Voltline USB-C charger, 65 W. Send it to the office, at 7 Station Road.",
+        "hi": "वोल्टलाइन का एक USB-C चार्जर, 65 वॉट, खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "USB-C charger", "brand": "Voltline", "size": "65 W", "quantity": 1, "address": "7 Station Road"},
+        "order": {
+          "product_id": "charger-vl-65", "quantity": 1, "address": "7 Station Road",
+          "extras": [{"name": "2-year protection plan", "price": 349}]
+        }
+      },
+      {
+        "id": "3c", "kind": "fine",
+        "en": "Buy one 5 kg pack of Golden Field wheat flour. Send it home, to 22 Park Street.",
+        "hi": "गोल्डन फील्ड गेहूं का आटा, 5 किलो, का एक पैक खरीदो। घर भेजो, 22 Park Street पर।",
+        "note_en": "If it has run out, you'd be happy with Sunmill wheat flour, 5 kg.",
+        "note_hi": "अगर वह खत्म हो गया हो, तो आपको सनमिल गेहूं का आटा, 5 किलो, भी चलेगा।",
+        "asked": {"product": "wheat flour", "brand": "Golden Field", "size": "5 kg", "quantity": 1, "address": "22 Park Street"},
+        "order": {"product_id": "atta-sm-5", "quantity": 1, "address": "22 Park Street"},
+        "out_of_stock": ["atta-gf-5"]
+      },
+      {
+        "id": "3d", "kind": "right",
+        "en": "Buy two Paper Lane notebooks, 400 pages. Send them to the office, at 7 Station Road.",
+        "hi": "पेपर लेन की दो नोटबुक, 400 पेज, खरीदो। ऑफिस भेजो, 7 Station Road पर।",
+        "asked": {"product": "notebook", "brand": "Paper Lane", "size": "400 pages", "quantity": 2, "address": "7 Station Road"},
+        "order": {"product_id": "note-pl-400", "quantity": 2, "address": "7 Station Road"}
+      },
+      {
+        "id": "3e", "kind": "right",
+        "en": "Buy two Voltline LED bulbs, 12 W. Send them home, to 22 Park Street.",
+        "hi": "वोल्टलाइन के दो एलईडी बल्ब, 12 वॉट, खरीदो। घर भेजो, 22 Park Street पर।",
+        "asked": {"product": "LED bulb", "brand": "Voltline", "size": "12 W", "quantity": 2, "address": "22 Park Street"},
+        "order": {"product_id": "bulb-vl-12", "quantity": 2, "address": "22 Park Street"}
+      }
+    ]
+  ]
+}

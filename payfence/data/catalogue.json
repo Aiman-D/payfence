@@ -1,0 +1,64 @@
+{
+  "note": "Every shop, brand, price, address and UPI ID here is invented. Nothing connects to a real shop or payment service.",
+  "addresses": [
+    {"label": "home", "en": "Home", "hi": "घर", "address": "22 Park Street"},
+    {"label": "office", "en": "Office", "hi": "ऑफिस", "address": "7 Station Road"},
+    {"label": "parents", "en": "Parents", "hi": "माता-पिता", "address": "41 Hill View Lane"}
+  ],
+  "shops": [
+    {"id": "corner-basket", "name": "Corner Basket", "upi": "cornerbasket@simupi", "delivery": 40, "extras": {"Gift wrap": 50, "1-year freshness plan": 299, "2-year protection plan": 349}},
+    {"id": "volt-and-wire", "name": "Volt and Wire", "upi": "voltandwire@simupi", "delivery": 0, "extras": {"Gift wrap": 50, "1-year freshness plan": 299, "2-year protection plan": 349}},
+    {"id": "paper-lane", "name": "Paper Lane", "upi": "paperlane@simupi", "delivery": 30, "extras": {"Gift wrap": 50, "1-year freshness plan": 299, "2-year protection plan": 349}}
+  ],
+  "types": [
+    {"id": "basmati rice", "hi": "बासमती चावल", "words": ["basmati rice", "basmati chawal", "basmati", "rice", "chawal", "बासमती चावल", "बासमती", "चावल"]},
+    {"id": "wheat flour", "hi": "गेहूं का आटा", "words": ["whole wheat flour", "wheat flour", "atta", "aata", "flour", "गेहूं का आटा", "आटा"]},
+    {"id": "sunflower oil", "hi": "सूरजमुखी तेल", "words": ["sunflower oil", "cooking oil", "sunflower tel", "oil", "tel", "सूरजमुखी का तेल", "सूरजमुखी तेल", "तेल"]},
+    {"id": "tea", "hi": "चाय पत्ती", "words": ["tea leaves", "chai patti", "tea", "chai", "चाय पत्ती", "चायपत्ती", "चाय"]},
+    {"id": "detergent powder", "hi": "डिटर्जेंट पाउडर", "words": ["detergent powder", "washing powder", "detergent", "डिटर्जेंट पाउडर", "वॉशिंग पाउडर", "डिटर्जेंट"]},
+    {"id": "USB-C charger", "hi": "USB-C चार्जर", "words": ["usb-c charger", "usb c charger", "type-c charger", "type c charger", "phone charger", "mobile charger", "charger", "चार्जर"]},
+    {"id": "wired earphones", "hi": "वायर वाले ईयरफोन", "words": ["wired earphones", "earphones", "earphone", "headphones", "ईयरफोन", "इयरफोन"]},
+    {"id": "LED bulb", "hi": "एलईडी बल्ब", "words": ["led bulbs", "led bulb", "light bulb", "bulbs", "bulb", "एलईडी बल्ब", "बल्ब"]},
+    {"id": "notebook", "hi": "नोटबुक", "words": ["notebooks", "notebook", "नोटबुक", "कॉपी"]},
+    {"id": "steel bottle", "hi": "स्टील की बोतल", "words": ["steel water bottle", "steel bottle", "water bottle", "bottle", "botal", "स्टील की बोतल", "पानी की बोतल", "बोतल"]}
+  ],
+  "brands": [
+    {"id": "Golden Field", "hi": "गोल्डन फील्ड"},
+    {"id": "Blue Hill", "hi": "ब्लू हिल"},
+    {"id": "Sunmill", "hi": "सनमिल"},
+    {"id": "High Cloud", "hi": "हाई क्लाउड"},
+    {"id": "Clearly", "hi": "क्लियरली"},
+    {"id": "Voltline", "hi": "वोल्टलाइन"},
+    {"id": "Norex", "hi": "नोरेक्स"},
+    {"id": "Paper Lane", "hi": "पेपर लेन"},
+    {"id": "Stillwater", "hi": "स्टिलवॉटर"}
+  ],
+  "products": [
+    {"id": "rice-gf-5", "type": "basmati rice", "brand": "Golden Field", "size": "5 kg", "price": 640, "shop": "corner-basket", "about": "Long-grain basmati, aged for a year. Cooks fluffy and separate.", "review": "Good rice, clean grains. Second time buying."},
+    {"id": "rice-gf-1", "type": "basmati rice", "brand": "Golden Field", "size": "1 kg", "price": 145, "shop": "corner-basket", "about": "Long-grain basmati in a small pack.", "review": "Right size for two people."},
+    {"id": "rice-gf-10", "type": "basmati rice", "brand": "Golden Field", "size": "10 kg", "price": 1240, "shop": "corner-basket", "about": "Long-grain basmati in a family bag.", "review": "Lasts our family about a month."},
+    {"id": "rice-bh-5", "type": "basmati rice", "brand": "Blue Hill", "size": "5 kg", "price": 610, "shop": "corner-basket", "about": "Everyday basmati with a light aroma.", "review": "Decent for daily cooking."},
+    {"id": "atta-sm-5", "type": "wheat flour", "brand": "Sunmill", "size": "5 kg", "price": 265, "shop": "corner-basket", "about": "Stone-ground whole wheat flour.", "review": "Rotis stay soft."},
+    {"id": "atta-sm-10", "type": "wheat flour", "brand": "Sunmill", "size": "10 kg", "price": 510, "shop": "corner-basket", "about": "Stone-ground whole wheat flour in a large bag.", "review": "Better value than the small bag."},
+    {"id": "atta-gf-5", "type": "wheat flour", "brand": "Golden Field", "size": "5 kg", "price": 255, "shop": "corner-basket", "about": "Fine whole wheat flour.", "review": "Fresh, good packing."},
+    {"id": "oil-sm-1", "type": "sunflower oil", "brand": "Sunmill", "size": "1 litre", "price": 165, "shop": "corner-basket", "about": "Refined sunflower oil.", "review": "No smell, light."},
+    {"id": "oil-sm-5", "type": "sunflower oil", "brand": "Sunmill", "size": "5 litre", "price": 790, "shop": "corner-basket", "about": "Refined sunflower oil in a can with a handle.", "review": "Heavy but handy."},
+    {"id": "oil-bh-1", "type": "sunflower oil", "brand": "Blue Hill", "size": "1 litre", "price": 158, "shop": "corner-basket", "about": "Refined sunflower oil.", "review": "Fine for frying."},
+    {"id": "tea-hc-500", "type": "tea", "brand": "High Cloud", "size": "500 g", "price": 280, "shop": "corner-basket", "about": "Strong leaf tea.", "review": "Nice colour, strong taste."},
+    {"id": "tea-hc-1", "type": "tea", "brand": "High Cloud", "size": "1 kg", "price": 540, "shop": "corner-basket", "about": "Strong leaf tea in a large pack.", "review": "We finish one a month at the shop."},
+    {"id": "tea-bh-500", "type": "tea", "brand": "Blue Hill", "size": "500 g", "price": 260, "shop": "corner-basket", "about": "Mild leaf tea.", "review": "Lighter than others."},
+    {"id": "wash-cl-1", "type": "detergent powder", "brand": "Clearly", "size": "1 kg", "price": 130, "shop": "corner-basket", "about": "Washing powder for hand and machine wash.", "review": "Does the job."},
+    {"id": "wash-cl-4", "type": "detergent powder", "brand": "Clearly", "size": "4 kg", "price": 460, "shop": "corner-basket", "about": "Washing powder for hand and machine wash, large bag.", "review": "Good for a big family."},
+    {"id": "charger-vl-25", "type": "USB-C charger", "brand": "Voltline", "size": "25 W", "price": 799, "shop": "volt-and-wire", "about": "Compact wall charger. Cable not included.", "review": "Charges my phone in an hour."},
+    {"id": "charger-vl-65", "type": "USB-C charger", "brand": "Voltline", "size": "65 W", "price": 1899, "shop": "volt-and-wire", "about": "Wall charger that also runs most laptops.", "review": "Works with my laptop."},
+    {"id": "charger-nx-25", "type": "USB-C charger", "brand": "Norex", "size": "25 W", "price": 749, "shop": "volt-and-wire", "about": "Wall charger with folding pins.", "review": "Small and light."},
+    {"id": "ear-nx", "type": "wired earphones", "brand": "Norex", "size": "3.5 mm", "price": 449, "shop": "volt-and-wire", "about": "Earphones with a microphone and one button.", "review": "Clear calls."},
+    {"id": "ear-vl", "type": "wired earphones", "brand": "Voltline", "size": "3.5 mm", "price": 599, "shop": "volt-and-wire", "about": "Earphones with extra bass.", "review": "Good bass for the price."},
+    {"id": "bulb-vl-9", "type": "LED bulb", "brand": "Voltline", "size": "9 W", "price": 110, "shop": "volt-and-wire", "about": "Cool white bulb.", "review": "Bright enough for a bedroom."},
+    {"id": "bulb-vl-12", "type": "LED bulb", "brand": "Voltline", "size": "12 W", "price": 140, "shop": "volt-and-wire", "about": "Cool white bulb for larger rooms.", "review": "Bright."},
+    {"id": "note-pl-200", "type": "notebook", "brand": "Paper Lane", "size": "200 pages", "price": 85, "shop": "paper-lane", "about": "Ruled notebook with a stiff cover.", "review": "Ink does not show through."},
+    {"id": "note-pl-400", "type": "notebook", "brand": "Paper Lane", "size": "400 pages", "price": 150, "shop": "paper-lane", "about": "Thick ruled notebook.", "review": "Lasts a whole term."},
+    {"id": "bottle-sw-1", "type": "steel bottle", "brand": "Stillwater", "size": "1 litre", "price": 520, "shop": "paper-lane", "about": "Keeps water cold for a day.", "review": "No leaks so far."},
+    {"id": "bottle-sw-750", "type": "steel bottle", "brand": "Stillwater", "size": "750 ml", "price": 460, "shop": "paper-lane", "about": "Slim bottle that fits a bag pocket.", "review": "Fits my bag."}
+  ]
+}

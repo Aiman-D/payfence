@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.venv
+data
+docs
+tests
+**/__pycache__
+**/node_modules
+**/dist
+**/dist-preview
+web/src/preview
+bench/claude_page
+bench/results/*.jsonl
+CLAUDE.md
+README.md
