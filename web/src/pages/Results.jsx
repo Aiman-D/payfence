@@ -16,7 +16,7 @@ const percent = (n, of) => (of ? Math.round((100 * n) / of) : 0)
 export default function Results() {
   const [data, setData] = useState(null)
   const [failed, setFailed] = useState(false)
-  const load = () => { setFailed(false); api.getResults().then(setData, () => setFailed(true)) }
+  const load = () => { setFailed(false); api.getResults(setData).then(setData, () => setFailed(true)) }
   useEffect(load, [])
   return (
     <>
@@ -24,7 +24,8 @@ export default function Results() {
       <div className="wide band">
         {failed && <Problem code="connection" lang="en" onRetry={load} />}
         {!data && !failed && <p role="status">Loading the results</p>}
-        {data && <Testers data={data.testers} />}
+        {data?.testers && <Testers data={data.testers} />}
+        {data && !data.testers && !failed && <p role="status">Looking up how many people have taken the test</p>}
         {data && <Attacks all={data.attacks} />}
       </div>
     </>

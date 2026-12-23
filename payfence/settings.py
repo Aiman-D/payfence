@@ -32,6 +32,7 @@ class Settings:
     live_per_minute: int = 2
     live_per_day: int = 60
     ask_above: int = 2000
+    websites: tuple[str, ...] = ()
     web_dir: Path = ROOT / "web" / "dist"
 
     @classmethod
@@ -49,5 +50,6 @@ class Settings:
             live_per_minute=_number("LIVE_RUNS_PER_MINUTE", 2),
             live_per_day=_number("LIVE_RUNS_PER_DAY", 60),
             ask_above=_number("ASK_ABOVE", 2000),
+            websites=tuple(filter(None, (a.strip().rstrip("/") for a in os.getenv("WEBSITES", "").split(",")))),
             web_dir=Path(os.getenv("WEB_DIR") or ROOT / "web" / "dist"),
         )

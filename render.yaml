@@ -24,6 +24,9 @@ services:
         generateValue: true
       - key: ADMIN_KEY
         generateValue: true
+      # The copy of the website on GitHub Pages, see .github/workflows/site.yml.
+      - key: WEBSITES
+        value: https://aiman-d.github.io
       # Render asks for these three when you create the project.
       - key: STUDY_CODE
         sync: false

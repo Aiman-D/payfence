@@ -1,4 +1,4 @@
-// Talks to the Python server. The preview build swaps this file for one with saved answers.
+// Talks to the Python server. The preview swaps this file for preview/api.js, and the copy on GitHub Pages for site/api.js.
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -7,7 +7,11 @@ export class ApiError extends Error {
   }
 }
 
+const SERVER = import.meta.env.VITE_SERVER ?? '' // empty when the server sent this page itself
+
 export const isPreview = false
+export const server = SERVER || window.location.origin
+export const onWaiting = () => () => {}
 
 async function send(path, body) {
   const options = body === undefined ? {} : {
@@ -17,7 +21,7 @@ async function send(path, body) {
   }
   let response
   try {
-    response = await fetch(`/api${path}`, options)
+    response = await fetch(`${SERVER}/api${path}`, options)
   } catch {
     throw new ApiError(0, 'No connection')
   }
@@ -30,6 +34,7 @@ async function send(path, body) {
 
 const json = async (path, body) => (await send(path, body)).json()
 
+export const getHealth = () => json('/health')
 export const getStart = () => json('/start')
 export const getResults = () => json('/results')
 export const getRun = (id) => json(`/runs/${id}`)

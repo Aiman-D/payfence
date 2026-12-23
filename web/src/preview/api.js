@@ -3,6 +3,8 @@
 import saved from './saved.json'
 
 export const isPreview = true
+export const server = ''
+export const onWaiting = () => () => {}
 export class ApiError extends Error {}
 
 const soon = (value) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), 120))

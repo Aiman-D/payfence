@@ -1,0 +1,51 @@
+# Puts a copy of the website on GitHub Pages. That copy is always up. The server behind it is on Render's free plan and
+# falls asleep when nobody visits, so the copy shows the ready-made orders at once and wakes the server for the rest.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: [web/**, payfence/**, bench/**, .github/workflows/site.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      VITE_SERVER: https://payfence.onrender.com
+      VITE_REPOSITORY: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: pip install -r requirements.txt
+      - name: Save the real server's answers to the ready-made orders
+        run: python -m bench.export_preview
+      - run: npm ci --no-audit --no-fund && npm run build:site
+        working-directory: web
+      - run: python -m bench.site_pages web/dist-site "${{ steps.pages.outputs.base_url }}" "$VITE_SERVER"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist-site
+      - uses: actions/deploy-pages@v5
+        id: deploy

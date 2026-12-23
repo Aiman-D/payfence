@@ -20,11 +20,20 @@ This uses [Render](https://render.com), which reads `render.yaml` and sets up th
 - On the Attack it page, a run with the live AI finishes within a minute.
 - `/results` shows no testers yet.
 
+## Add a copy that opens at once
+
+[`site.yml`](../.github/workflows/site.yml) also puts the website on GitHub Pages, which never sleeps. The ready-made orders work there straight away, from answers the real server gave when the copy was built. Everything else goes to the server on Render, and the page says so while it wakes up.
+
+1. On GitHub, open **Settings**, then **Pages**, and set the source to **GitHub Actions**.
+2. In `site.yml`, set `VITE_SERVER` to your address on Render. If your repository isn't called `payfence`, change `base` in `web/vite.config.js` too.
+3. On Render, set `WEBSITES` to `https://<you>.github.io`, so that the server answers the copy.
+4. Run the **Website** workflow from the Actions tab. The copy is at `https://<you>.github.io/payfence`.
+
 ## Invite testers
 
-Send people `https://<your site>/test?k=<STUDY_CODE>`. Testers have to be 18 or older, and the page asks them to confirm it. The link hides the rest of the site, so nobody sees what the test is about first.
+Send people `https://<you>.github.io/payfence/test?k=<STUDY_CODE>`. Testers have to be 18 or older, and the page asks them to confirm it. The link hides the rest of the site, so nobody sees what the test is about first.
 
-A free site falls asleep after 15 minutes without visitors and takes about a minute to wake up. Open it yourself before you send the link round.
+A free server falls asleep after 15 minutes without visitors and takes about a minute to wake up, and the first visitor can even get an error page. The copy below doesn't have that problem.
 
 ## Save the answers
 

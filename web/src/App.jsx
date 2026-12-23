@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { isPreview } from './api.js'
+import { isPreview, onWaiting } from './api.js'
 import Attack from './pages/Attack.jsx'
 import How from './pages/How.jsx'
 import Results from './pages/Results.jsx'
@@ -17,8 +17,9 @@ const PAGES = [
 const REPOSITORY = import.meta.env.VITE_REPOSITORY
 
 // The preview is one file with no server behind it, so its pages live after the # instead.
-const here = () => (isPreview ? `/${window.location.hash.slice(1)}` : window.location.pathname.replace(/\/+$/, '') || '/')
-const href = (path) => (isPreview ? `#${path.slice(1)}` : path)
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+const here = () => (isPreview ? `/${window.location.hash.slice(1)}` : window.location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/')
+const href = (path) => (isPreview ? `#${path.slice(1)}` : BASE + path)
 
 const Place = createContext({ path: '/', go: () => {} })
 export const usePlace = () => useContext(Place)
@@ -31,6 +32,23 @@ export function Link({ to, children, ...rest }) {
     go(to)
   }
   return <a href={href(to)} aria-current={path === to ? 'page' : undefined} onClick={follow} {...rest}>{children}</a>
+}
+
+function Waking() {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    let timer
+    const stop = onWaiting((waiting) => {
+      clearTimeout(timer)
+      if (waiting) timer = setTimeout(() => setShown(true), 1200)
+      else setShown(false)
+    })
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [])
+  return shown && <p className="waking" role="status">The server was asleep. It's waking up now, which takes about a minute.</p>
 }
 
 export default function App() {
@@ -47,7 +65,7 @@ export default function App() {
   }, [])
   const go = (to) => {
     if (isPreview) window.location.hash = to.slice(1)
-    else window.history.pushState(null, '', to)
+    else window.history.pushState(null, '', href(to))
     setPath(to)
     window.scrollTo(0, 0)
   }
@@ -69,6 +87,7 @@ export default function App() {
         </header>
       )}
       <main><Page key={current.path} lang={lang} setLang={setLang} /></main>
+      {!testerLink && <Waking />}
       {!testerLink && (
         <footer>
           <p>A student project for ForgeHacks, December 2026. Every shop, product, address and payment here is made up.</p>

@@ -16,20 +16,21 @@ const previewHead = {
 
 // `npm run build` makes the real website, which talks to the Python server.
 // `npm run build:preview` makes one HTML file with saved answers inside, for showing people without a server.
+// `npm run build:site` makes the copy for GitHub Pages, which uses the server at VITE_SERVER. See .github/workflows/site.yml.
 export default defineConfig(({ mode }) => {
   const preview = mode === 'preview'
+  const site = mode === 'site'
+  const api = (replacement) => ({ find: /^(\.\.?)\/api\.js$/, replacement: here(replacement) })
   return {
+    base: site ? '/payfence/' : '/',
     plugins: [react(), preview && viteSingleFile(), preview && previewHead],
     publicDir: preview ? false : 'public',
     resolve: {
       alias: preview
-        ? [
-            { find: /^(\.\.?)\/api\.js$/, replacement: here('./src/preview/api.js') },
-            { find: /^\.\/fonts\.js$/, replacement: here('./src/preview/fonts.js') },
-          ]
-        : [],
+        ? [api('./src/preview/api.js'), { find: /^\.\/fonts\.js$/, replacement: here('./src/preview/fonts.js') }]
+        : site ? [api('./src/site/api.js')] : [],
     },
-    build: { outDir: preview ? 'dist-preview' : 'dist', assetsInlineLimit: preview ? 1e8 : 4096 },
+    build: { outDir: preview ? 'dist-preview' : site ? 'dist-site' : 'dist', assetsInlineLimit: preview ? 1e8 : 4096 },
     server: { proxy: { '/api': 'http://localhost:8000' } },
   }
 })

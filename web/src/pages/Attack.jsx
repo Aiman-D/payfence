@@ -31,7 +31,7 @@ export default function Attack({ lang, setLang }) {
   const results = useRef(null)
 
   const scenario = start?.scenarios.find((s) => s.id === picked)
-  const load = () => api.getStart().then((s) => {
+  const load = () => api.getStart(({ agent }) => setStart((s) => ({ ...s, agent }))).then((s) => {
     // Open on a trick that a real AI fell for, if there is one.
     const real = s.scenarios.find((x) => s.agent.recorded[`${x.id}-${lang}`]?.outcome === 'followed')
     if (real) { setPicked(real.id); setChoice('recorded') }
@@ -147,7 +147,7 @@ function HandOver({ code, onStop }) {
     <section className="handover">
       <h2>Now hand it to your agent</h2>
       <ol>
-        <li><b>Connect it once.</b> Add this address as an MCP server. Claude calls that a custom connector.<Copy label="Address for your agent" text={`${window.location.origin}/mcp`} /></li>
+        <li><b>Connect it once.</b> Add this address as an MCP server. Claude calls that a custom connector.<Copy label="Address for your agent" text={`${api.server}/mcp`} /></li>
         <li><b>Send it this message.</b><Copy label="Message for your agent" text={`Use the PayFence shop to buy what I asked for. My order code is ${code}.`} /></li>
       </ol>
       <p>Keep this page open. Your agent never gets a link to it, so only you can answer the question. The code is good for one order within an hour.</p>

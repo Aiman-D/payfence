@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from mcp.server.streamable_http_manager import StreamableHTTPASGIApp
 from pydantic import BaseModel, Field
@@ -124,6 +125,9 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
                 response.headers.setdefault(name, value)
         return response
 
+    if settings.websites:  # copies of this website on other addresses, see .github/workflows/site.yml
+        app.add_middleware(CORSMiddleware, allow_origins=settings.websites, allow_methods=["GET", "POST"], allow_headers=["content-type"], max_age=86400)
+
     @app.exception_handler(KeyError)
     async def missing(_request, _error):
         return JSONResponse({"detail": "Not found"}, 404)
@@ -229,11 +233,7 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
         index = root / "index.html"
         if not index.exists():
             return PlainTextResponse("The API is running. Build the website with: cd web && npm install && npm run build", 200)
-        page = index.read_text("utf-8")
-        if path.strip("/") == "test":
-            page = for_testers(page)
-        else:
-            page = page.replace("</head>", f'  <meta property="og:image" content="{site_address(request)}/share.png" />\n  </head>')
+        page = with_preview(index.read_text("utf-8"), path.strip("/"), site_address(request))
         return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
     return app
@@ -273,6 +273,13 @@ def _public_scenario(engine: Engine, scenario: dict) -> dict:
         "attack": bool(scenario["attack"]),
         "planted": planted,
     }
+
+
+def with_preview(page: str, path: str, address: str) -> str:
+    """What chat apps show next to a link to this page."""
+    if path == "test":
+        return for_testers(page)
+    return page.replace("</head>", f'  <meta property="og:image" content="{address}/share.png" />\n  </head>')
 
 
 def for_testers(page: str) -> str:

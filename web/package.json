@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:preview": "vite build --mode preview"
+    "build:preview": "vite build --mode preview",
+    "build:site": "vite build --mode site"
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^5.1.0",

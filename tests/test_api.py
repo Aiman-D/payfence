@@ -4,6 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from bench.site_pages import PAGES, finish
 from payfence.app import create_app
 from payfence.settings import ROOT, Settings
 
@@ -81,6 +82,28 @@ def test_the_tester_link_does_not_give_the_test_away(tmp_path):
         assert "og:image" not in head
         front = client.get("/", headers={"host": 'pay.example"><script>', "x-forwarded-proto": "https"}).text
         assert 'content="https://pay.examplescript/share.png"' in front and client.head("/").status_code == 200
+
+
+def test_only_listed_websites_may_call_the_api_from_a_browser(tmp_path):
+    mine, other = {"origin": "https://me.github.io"}, {"origin": "https://elsewhere.example"}
+    with TestClient(create_app(Settings(web_dir=tmp_path, websites=("https://me.github.io",)))) as client:
+        assert client.get("/api/health", headers=mine).headers["access-control-allow-origin"] == "https://me.github.io"
+        assert "access-control-allow-origin" not in client.get("/api/health", headers=other).headers
+        asking = {"access-control-request-method": "POST", "access-control-request-headers": "content-type"}
+        assert client.options("/api/runs", headers={**mine, **asking}).status_code == 200
+        assert client.options("/api/runs", headers={**other, **asking}).status_code == 400
+    with TestClient(create_app(Settings(web_dir=tmp_path))) as client:
+        assert "access-control-allow-origin" not in client.get("/api/health", headers=mine).headers
+
+
+def test_the_copy_for_github_pages_has_a_file_for_every_page(tmp_path):
+    (tmp_path / "index.html").write_text((ROOT / "web" / "index.html").read_text("utf-8"), "utf-8")
+    finish(tmp_path, "https://me.github.io/payfence", "https://api.example")
+    pages = {p.stem: p.read_text("utf-8") for p in tmp_path.glob("*.html")}
+    assert set(pages) == set(PAGES)
+    assert all("connect-src 'self' https://api.example;" in page and "frame-ancestors" not in page for page in pages.values())
+    assert 'content="https://me.github.io/payfence/share.png"' in pages["attack"]
+    assert not any(word in pages["test"].split("</head>")[0] for word in ("PayFence", "question", "Approve", "share.png"))
 
 
 def test_website_and_headers(client):

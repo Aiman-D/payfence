@@ -47,6 +47,7 @@ h1:lang(hi) { line-height: 1.16; }
 .top nav a { flex: none; text-decoration: none; padding: 9px 0 7px; border-bottom: 3px solid transparent; font-weight: 550; }
 .top nav a:hover { border-color: var(--rule); }
 .top nav a[aria-current] { border-color: var(--yellow); }
+.waking { position: fixed; inset: auto 0 0; z-index: 5; max-width: none; margin: 0; padding: 14px 20px; background: var(--yellow); border-top: 3px solid var(--ink); font-weight: 600; text-align: center; }
 footer { border-top: 3px solid var(--ink); padding: 20px; font-size: 15px; display: grid; gap: 6px; }
 
 .hero { background: var(--pink); padding-block: 34px 44px; }

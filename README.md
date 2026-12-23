@@ -6,7 +6,7 @@
 
 Built for ForgeHacks, December 2026, in the AI + Cybersecurity track. Every shop, product, address and payment in it is made up.
 
-- Live site: https://payfence.onrender.com (free hosting, so the first visit can take a minute to load)
+- Live site: https://aiman-d.github.io/payfence (opens at once. The free server behind it sleeps when nobody visits, so your own orders can take a minute the first time)
 - Demo video: https://youtu.be/sfkRqJMdyk4 (2 minutes 24 seconds)
 
 ## The problem
@@ -45,10 +45,10 @@ You can approve a wrong address by habit. You can't answer "Where should this be
 PayFence is also an [MCP](https://modelcontextprotocol.io) server, so it can check an agent I didn't write.
 
 1. On the Attack it page, choose **Your own AI agent**. You get an order code.
-2. Connect your agent to `https://<the site>/mcp`:
+2. Connect your agent to `https://payfence.onrender.com/mcp`:
    - Claude: [Customize, Connectors](https://claude.ai/customize/connectors), Add, Add custom connector
-   - Claude Code: `claude mcp add --transport http payfence https://<the site>/mcp`
-   - Gemini CLI: `gemini mcp add --transport http payfence https://<the site>/mcp`
+   - Claude Code: `claude mcp add --transport http payfence https://payfence.onrender.com/mcp`
+   - Gemini CLI: `gemini mcp add --transport http payfence https://payfence.onrender.com/mcp`
 3. Send it the message with the code. It shops, and PayFence's question comes to you, not to the agent.
 
 The agent only learns whether the order was paid. If it were told what was wrong, it could keep changing the order until something got through.
@@ -124,7 +124,7 @@ python -m bench.run_attacks --pause 13    # the attack test, with the AI from yo
 | `payfence/pay.py`, `store.py` | the payment lock, the sealed log, storage |
 | `payfence/study.py`, `stats.py` | the tester page and its statistics |
 | `bench/` | the attack test, random orders and saved results |
-| `web/` | the website, in React |
+| `web/` | the website, in React. `web/src/site/api.js` keeps it working while the server is asleep |
 
 Built with FastAPI, SQLite or Postgres, React and Vite, the official MCP library, and any AI model with an OpenAI-style API.
 

@@ -140,9 +140,11 @@ export default function Test({ lang, setLang }) {
   const begin = async () => {
     setStarting(true)
     setProblem(false)
+    const slow = setTimeout(() => setProblem(true), 2500)
     for (let tries = 0; tries < 6; tries++) {
       try {
         setStudy(await api.startStudy(code, lang))
+        clearTimeout(slow)
         setAt(0)
         show('part')
         setStarting(false)

@@ -6,6 +6,7 @@ __pycache__/
 node_modules/
 dist/
 dist-preview/
+dist-site/
 /data/
 web/src/preview/saved.json
 .DS_Store

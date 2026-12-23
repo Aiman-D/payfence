@@ -9,6 +9,7 @@ tests
 **/node_modules
 **/dist
 **/dist-preview
+**/dist-site
 web/src/preview
 bench/claude_page
 bench/results/*.jsonl
