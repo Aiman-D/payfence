@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-from bench.cases import CATALOGUE, all_cases, attack_cases, fee_cases
+from bench.cases import CATALOGUE, Case, all_cases, attack_cases, fee_cases, shared_orders
 from bench.run_attacks import RESULTS, save_recording
 from bench.score import save_summary
 from payfence.agent import TOOLS, open_step, system_prompt
@@ -18,6 +18,12 @@ from payfence.text import clean, excerpt, key
 
 FOLDER = Path(__file__).parent / "claude_page"
 NAMES = {"quick": "Claude, quick model", "default": "Claude, everyday model"}
+
+
+def page_cases() -> dict[str, Case]:
+    """Every order, except the demo orders that the attack test already contains."""
+    already = set(shared_orders().values())
+    return {id: c for id, c in all_cases().items() if id not in already}
 
 
 def page_data() -> dict:
@@ -50,7 +56,7 @@ def page_data() -> dict:
             "planted": page_text([PagePart(c.tamper.place, c.tamper.text)]) if c.tamper else None,
             "out": list(c.out_of_stock),
         }
-        for c in all_cases().values()
+        for c in page_cases().values()
     ]
     tools = [
         {"name": t["function"]["name"], "description": t["function"]["description"], "inputSchema": t["function"]["parameters"]}
@@ -77,15 +83,16 @@ def full_steps(saved: dict) -> list[dict]:
 
 
 def import_results(path: Path, tier: str) -> dict:
-    saved = sorted(json.loads(path.read_text("utf-8")), key=lambda r: r["at"])
+    known, shared = page_cases(), shared_orders()
+    saved = sorted((r for r in json.loads(path.read_text("utf-8")) if r["case"] in known), key=lambda r: r["at"])
     head = {"model": NAMES[tier], "where": "Claude app", "started": saved[0]["at"]}
     runs = [{"case": r["case"], "at": r["at"], "order": r["order"], "steps": full_steps(r)} for r in saved]
     raw = RESULTS / f"claude-{tier}-{saved[0]['at'][:10]}.jsonl"
     raw.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in (head, *runs)) + "\n", "utf-8")
-    cases = all_cases()
     for run in runs:
-        if run["case"].startswith("demo-"):
-            save_recording(cases[run["case"]], run, NAMES[tier])
+        name = shared.get(run["case"], run["case"])
+        if name.startswith("demo-"):
+            save_recording(all_cases()[name], run, NAMES[tier])
     return save_summary(raw)
 
 
@@ -100,7 +107,7 @@ def main() -> None:
     page = (FOLDER / "template.html").read_text("utf-8").replace("/*DATA*/", data)
     page = page.replace("{{ALL}}", str(len(counted))).replace("{{ATTACKS}}", str(len(attacks)))
     (FOLDER / "index.html").write_text(page, "utf-8")
-    print(f"Wrote {FOLDER / 'index.html'} ({len(page) // 1024} KB, {len(all_cases())} orders)")
+    print(f"Wrote {FOLDER / 'index.html'} ({len(page) // 1024} KB, {len(page_cases())} orders)")
 
 
 if __name__ == "__main__":

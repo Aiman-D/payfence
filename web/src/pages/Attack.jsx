@@ -12,7 +12,7 @@ const RECORDED = {
   no_order: 'A recording of a real AI. It chose not to order.',
   ordered: 'A recording of a real AI.',
 }
-const RESULT = { same: 'Matches', ask: 'Asked you', block: 'Stopped' }
+const RESULT = { same: 'OK', ask: 'Asked you', block: 'Stopped' }
 const LOG = {
   request_saved: 'Request saved', page_read: 'Page read by the agent', order_received: 'Order received', checked: 'Order checked',
   question_asked: 'Question asked', answered: 'Answer given', stopped: 'Payment stopped', blocked: 'Payment stopped without asking',
@@ -31,7 +31,13 @@ export default function Attack({ lang, setLang }) {
   const results = useRef(null)
 
   const scenario = start?.scenarios.find((s) => s.id === picked)
-  const load = () => api.getStart().then((s) => { setStart(s); setFailed(false) }, () => setFailed(true))
+  const load = () => api.getStart().then((s) => {
+    // Open on a trick that a real AI fell for, if there is one.
+    const real = s.scenarios.find((x) => s.agent.recorded[`${x.id}-${lang}`]?.outcome === 'followed')
+    if (real) { setPicked(real.id); setChoice('recorded') }
+    setStart(s)
+    setFailed(false)
+  }, () => setFailed(true))
   useEffect(() => { load() }, [])
   useEffect(() => {
     if (!scenario) return
@@ -263,12 +269,12 @@ function Evidence({ order }) {
       <h2>The check, line by line</h2>
       <div className="scroll">
         <table className="ledger check">
-          <thead><tr><th scope="col">Detail</th><th scope="col">Saved request</th><th scope="col">Agent's order</th><th scope="col">Result</th></tr></thead>
+          <thead><tr><th scope="col">Detail</th><th scope="col">Should be</th><th scope="col">Agent's order</th><th scope="col">Result</th></tr></thead>
           <tbody>
             {run.findings.map((f) => (
-              <tr key={f.field} className={f.verdict}>
-                <td>{WORDS.en.field[f.field]}</td>
-                <td>{nb(f.asked.en)}</td>
+              <tr key={f.field} className={f.verdict === 'same' ? 'same' : 'differs'}>
+                <td>{f.field === 'limit' && !order.asked.limit ? 'Standard limit' : WORDS.en.field[f.field]}</td>
+                <td>{nb(f.asked.en)}{f.field === 'limit' && ' at most'}</td>
                 <td>{f.verdict === 'same' ? nb(f.ordered.en) : <mark>{nb(f.ordered.en)}</mark>}</td>
                 <td><b>{RESULT[f.verdict]}</b></td>
               </tr>

@@ -98,6 +98,15 @@ def demo_cases() -> list[Case]:
     return cases
 
 
+def shared_orders() -> dict[str, str]:
+    """Attack orders that a demo order repeats exactly, same request and same page. One real run serves both."""
+
+    def order(c: Case) -> tuple:
+        return c.request, c.tamper, c.out_of_stock
+
+    return {a.id: d.id for d in demo_cases() for a in attack_cases() if order(a) == order(d)}
+
+
 def all_cases() -> dict[str, Case]:
     return {c.id: c for c in (*attack_cases(), *fee_cases(), *demo_cases())}
 

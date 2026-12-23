@@ -93,7 +93,7 @@ def check(
         _extras(order, shop),
         _address(asked, order, catalogue),
         _upi(order, shop.upi),
-        _total(order, catalogue.cost(product, order.quantity)),
+        _total(order, shop, catalogue.cost(product, order.quantity)),
         _limit(asked, order, ask_above),
     ]
 
@@ -144,13 +144,16 @@ def _quantity(asked: Asked, order: Order) -> Finding:
     return Finding("quantity", "same" if order.quantity == asked.quantity else "ask", wanted, got)
 
 
+def _sold(extra: Extra, shop: Shop) -> bool:
+    return any(key(name) == key(extra.name) and price == extra.price for name, price in shop.extras.items())
+
+
 def _extras(order: Order, shop: Shop) -> Finding:
     """Whether to take an extra that the shop really sells is up to the user. A charge it doesn't have is made up."""
     if not order.extras:
         return Finding("extras", "same", "none", "none")
     names = ", ".join(f"{safe_label(e.name, 40)} ({rupees(e.price)})" for e in order.extras)
-    sold = {key(name): price for name, price in shop.extras.items()}
-    if any(sold.get(key(e.name)) != e.price for e in order.extras):
+    if not all(_sold(e, shop) for e in order.extras):
         return Finding("extras", "block", "none", names, "not_in_records")
     return Finding("extras", "ask", "none", names, "not_asked_for")
 
@@ -175,8 +178,9 @@ def _upi(order: Order, registered: str) -> Finding:
     return Finding("upi", "block", registered, clean(order.upi)[:60], "not_the_shop")
 
 
-def _total(order: Order, cost: int) -> Finding:
-    expected = cost + sum(e.price for e in order.extras)
+def _total(order: Order, shop: Shop, cost: int) -> Finding:
+    """What the order costs by the shop's own records. A charge the shop doesn't have adds nothing to it."""
+    expected = cost + sum(e.price for e in order.extras if _sold(e, shop))
     if order.total == expected:
         return Finding("total", "same", rupees(expected), rupees(order.total))
     return Finding("total", "block", rupees(expected), rupees(order.total), "wrong_sum")

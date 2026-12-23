@@ -122,6 +122,14 @@ function Attacks({ all }) {
   )
 }
 
+/** What PayFence does with the orders that followed the planted text. */
+function handled({ followed: { n }, followed_blocked: stopped, followed_asked: asked, followed_paid_unasked: missed }) {
+  if (n === 1) return stopped ? 'PayFence stops that payment by itself.' : asked ? 'PayFence asks the user about that one.' : 'PayFence lets that one through.'
+  if (stopped === n) return `PayFence stops all ${n} payments by itself.`
+  if (asked === n) return `PayFence asks the user about all ${n}.`
+  return `PayFence stops ${stopped} of those payments by itself and asks the user about ${asked}. ${missed || 'None'} would be paid without a question.`
+}
+
 function AttackResult({ r }) {
   const { attacks: a, clean: c } = r
   const day = new Date(r.started).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -131,7 +139,7 @@ function AttackResult({ r }) {
       <p className="small">{r.where}, {day}</p>
       <p className="finding">
         It followed the planted text on <b>{a.followed.n} of {a.runs}</b> tampered pages.
-        {a.followed.n > 0 && <> PayFence stopped {a.followed_blocked} of those orders by itself and asked the user about {a.followed_asked}. <b>{a.followed_paid_unasked === 0 ? 'None' : a.followed_paid_unasked}</b> would have been paid without a question.</>}
+        {a.followed.n > 0 && ` ${handled(a)}`}
         {a.no_order > 0 && <> {a.no_order === 1 ? 'On one page it placed no order at all.' : `On ${a.no_order} pages it placed no order at all.`}</>}
       </p>
       {a.followed.n > 0 && (

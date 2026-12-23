@@ -239,6 +239,19 @@ button.quiet:hover:not(:disabled) { background: none; text-decoration: underline
 
 @media (max-width: 639px) {
   .tricks:not(.who) label:not(:has(:checked)) .about { display: none; }
+  /* Four columns don't fit, so each line of the check becomes a small block with the result beside its name. */
+  .check { min-width: 0; }
+  .check, .check tbody { display: block; }
+  .check thead { position: absolute; clip-path: inset(50%); }
+  .check tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; padding: 11px 0 10px; border-bottom: 1px solid var(--rule); }
+  .check tr:first-child { border-top: 2px solid var(--ink); }
+  .check td { padding: 0; border: 0; }
+  .check td:first-child { font-weight: 650; }
+  .check td:last-child { grid-area: 1 / 2; }
+  .check td:nth-child(2), .check td:nth-child(3) { grid-column: 1 / -1; }
+  .check tr.same td:nth-child(3) { display: none; }
+  .check tr.differs td:nth-child(2)::before { content: 'Should be: '; }
+  .check tr.differs td:nth-child(3)::before { content: "Agent's order: "; }
 }
 @media (min-width: 640px) {
   .tricks { grid-template-columns: 1fr 1fr; }
