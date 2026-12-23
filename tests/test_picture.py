@@ -10,7 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from bench import pictures
+from bench import pictures, run_attacks
+from bench.cases import attack_cases, fee_cases
 from payfence.app import create_app
 from payfence.check import Extra, Order
 from payfence.llm import EYES, LLM, SHOPPERS, LLMError, without_thinking
@@ -227,6 +228,39 @@ def test_nebius_is_picked_when_its_key_is_set(monkeypatch):
     monkeypatch.setenv("NEBIUS_API_KEY", "n")
     llm = LLM.from_env()
     assert llm.provider == "nebius" and llm.eyes().model == EYES and EYES in llm.shoppers
+
+
+def test_an_answer_that_was_cut_off_is_a_failure_and_not_an_answer():
+    def cut_off(_request):
+        return httpx.Response(200, json={"choices": [{"finish_reason": "length", "message": {"role": "assistant", "content": "Let me think about"}}]})
+
+    llm = LLM("nebius", api_key="key", transport=httpx.MockTransport(cut_off))
+    with pytest.raises(LLMError):
+        asyncio.run(llm.chat([{"role": "user", "content": "Hi"}]))
+
+
+def test_the_attack_test_runs_several_orders_at_once_and_reports_the_missing_ones(tmp_path, monkeypatch, capsys):
+    ai = FakeNebius()
+
+    def sometimes(request):
+        # The model never manages the request about the charger.
+        return httpx.Response(500, text="broken") if "charger" in request.content.decode().split('"content"')[2] else ai.answer(request)
+
+    async def no_wait(_seconds):
+        return None
+
+    monkeypatch.setattr(run_attacks.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(run_attacks, "RESULTS", tmp_path)
+    monkeypatch.setattr(run_attacks.LLM, "from_env", classmethod(lambda _cls: LLM("nebius", api_key="key", transport=httpx.MockTransport(sometimes))))
+    monkeypatch.setattr("sys.argv", ["run_attacks", "--model", "google/gemma-3-27b-it", "--at-once", "8"])
+    with pytest.raises(SystemExit, match="orders got no answer"):
+        asyncio.run(run_attacks.run())
+    [raw] = tmp_path.glob("gemma-3-27b-it-*.jsonl")
+    head, *lines = [json.loads(line) for line in raw.read_text("utf-8").splitlines()]
+    assert head["model"] == "Gemma 3 27B" and head["where"] == "Nebius Token Factory"
+    wanted = {c.id for c in (*attack_cases(), *fee_cases()) if "charger" not in c.request}
+    assert {line["case"] for line in lines} == wanted and len(wanted) < 56
+    assert not list(tmp_path.glob("*.summary.json"))  # no scores from half a test
 
 
 def test_thoughts_are_dropped_wherever_the_server_puts_them():

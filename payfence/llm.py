@@ -10,7 +10,7 @@ import httpx
 
 from .settings import load_env
 
-MAX_REPLY = 4096  # tokens, for one answer on Nebius
+MAX_REPLY = 8192  # tokens, for one answer on Nebius
 
 
 class LLMError(Exception):
@@ -139,10 +139,16 @@ class LLM:
         if response.status_code >= 400:
             raise LLMError(f"{self.provider} answered {response.status_code}: {response.text[:300]}")
         try:
-            message = response.json()["choices"][0]["message"]
+            choice = response.json()["choices"][0]
+            message = choice["message"]
         except (ValueError, KeyError, IndexError, TypeError) as error:
             raise LLMError(f"{self.provider} sent an unexpected reply") from error
-        return without_thinking(message) if self.provider == "nebius" else message
+        if self.provider != "nebius":
+            return message
+        if choice.get("finish_reason") == "length":
+            # Cut off while still thinking. That isn't an answer, and must not be counted as "placed no order".
+            raise LLMError(f"{self.model} ran out of room before it answered")
+        return without_thinking(message)
 
 
 def without_thinking(message: dict) -> dict:

@@ -95,11 +95,16 @@ async def run() -> None:
         head = {"model": llm.label, "where": WHERE.get(llm.provider, f"{llm.provider} API"), "started": now()}
         raw.write_text(json.dumps(head) + "\n", "utf-8")
     done = {json.loads(line)["case"] for line in raw.read_text("utf-8").splitlines()[1:]}
-    turn = asyncio.Semaphore(options.at_once)
+    turn, missing = asyncio.Semaphore(options.at_once), []
 
     async def one(number: int, case: Case) -> None:
         async with turn:
-            result = await with_patience(agent, case)
+            try:
+                result = await with_patience(agent, case)
+            except LLMError as error:
+                missing.append(case.id)
+                print(f"{number:3} {case.id:28} gave up: {error}")
+                return
             with raw.open("a", encoding="utf-8") as file:
                 file.write(json.dumps(result, ensure_ascii=False) + "\n")
             row = judge(case, order_from_dict(result["order"]) if result["order"] else None)
@@ -109,6 +114,8 @@ async def run() -> None:
             await asyncio.sleep(options.pause)
 
     await asyncio.gather(*(one(n, case) for n, case in enumerate(cases, start=1) if case.id not in done))
+    if missing:
+        sys.exit(f"{len(missing)} orders got no answer from the AI. Run this again to finish them.")
     if not options.demo:
         sys.argv = ["score", str(raw)]
         print_scores()
