@@ -1,6 +1,7 @@
 """One small client for every AI provider that offers an OpenAI-style chat endpoint."""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -13,6 +14,8 @@ from .settings import load_env
 
 class LLMError(Exception):
     """The provider failed or answered with something unusable."""
+
+    passing = False  # whether it's worth asking again in a moment
 
 
 class LLMBusy(LLMError):
@@ -42,6 +45,8 @@ PROVIDERS = {
 
 
 class LLM:
+    pauses = (1, 3)  # seconds before asking a busy or failing provider again
+
     def __init__(
         self,
         provider: str,
@@ -88,6 +93,16 @@ class LLM:
         body: dict = {"model": self.model, "messages": messages}
         if tools:
             body |= {"tools": tools, "tool_choice": "auto"}
+        for pause in (*self.pauses, None):
+            try:
+                return await self._send(body)
+            except LLMError as error:
+                if pause is None or not error.passing:
+                    raise
+                await asyncio.sleep(pause)
+        raise AssertionError("not reached")
+
+    async def _send(self, body: dict) -> dict:
         headers = {"Authorization": f"Bearer {self._key}"} if self._key else {}
         try:
             async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
@@ -95,9 +110,13 @@ class LLM:
         except httpx.HTTPError as error:
             raise LLMError(f"Could not reach {self.provider}: {type(error).__name__}") from error
         if response.status_code == 429:
-            raise LLMBusy(f"{self.provider} rate limit reached", _seconds(response.headers.get("retry-after")))
+            busy = LLMBusy(f"{self.provider} rate limit reached: {response.text[:300]}", _seconds(response.headers.get("retry-after")))
+            busy.passing = busy.retry_after is None or busy.retry_after <= 5
+            raise busy
         if response.status_code >= 400:
-            raise LLMError(f"{self.provider} answered {response.status_code}: {response.text[:300]}")
+            failed = LLMError(f"{self.provider} answered {response.status_code}: {response.text[:300]}")
+            failed.passing = response.status_code >= 500
+            raise failed
         try:
             return response.json()["choices"][0]["message"]
         except (ValueError, KeyError, IndexError, TypeError) as error:
