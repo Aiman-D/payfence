@@ -4,10 +4,11 @@
 
 ![The same wrong order on an ordinary approval screen and in PayFence](docs/cover.png)
 
-Built for ForgeHacks, December 2026, in the AI + Cybersecurity track. Every shop, product, address and payment in it is made up.
+This is the version for the Nebius AI Builder Hackathon. It runs on open models on Nebius Token Factory, and NVIDIA's Nemotron 3.5 Super VL lets it check an order from nothing but a picture. Every shop, product, address and payment in it is made up.
 
-- Live site: https://payfence.onrender.com (free hosting, so the first visit can take a minute to load)
+- Live site: _add the link_
 - Demo video: _add the link_
+- [What's new since the first version](#whats-new-since-the-first-version), which was built for ForgeHacks
 
 ## The problem
 
@@ -32,13 +33,33 @@ You can approve a wrong address by habit. You can't answer "Where should this be
 
 ## How it works
 
-![The user's saved request, the agent's order and the shop's records all go into one check made of plain code](docs/architecture.svg)
+![The user's saved request, the shop's records and the agent's order, handed over or read off a picture, all go into one check made of plain code](docs/architecture.svg)
 
 **Where AI is used.** One call reads your request, in English, Hindi or a mix, and has to quote your own words for every detail. It runs before the agent starts. The shopping agent is a second AI that searches, reads pages and orders by calling tools.
 
 **Where it isn't.** The decision. The check never sees a shop page, so there is nothing in one that can talk it round. Questions come from fixed templates, and anything the agent wrote is cut to short, plain text first.
 
+**When all there is is a picture.** Many agents shop in a web browser. They never hand over a tidy order, so PayFence gets the checkout page on the screen and nothing else. Nemotron 3.5 Super VL copies the order off that picture, and the same plain code checks it. The page can lie to this model too, so three things keep a fooled reader harmless:
+
+1. It can only fill in an order. It never says whether to pay.
+2. It isn't told what you asked for, so it can't tidy up its answer.
+3. The payment pass covers exactly what it read. If the shop then charges for something else, the payment is refused.
+
 **After you answer.** An approved order gets a one-time pass tied to that exact order, good for two minutes. The pretend UPI service refuses anything else, so an agent can't get one order approved and pay for another. Every step goes into a log where each entry is sealed together with the one before it.
+
+## How it uses Nebius and NVIDIA
+
+Every live AI call goes straight to Nebius Token Factory, at `https://api.tokenfactory.nebius.com/v1/chat/completions`. The code is in [`payfence/llm.py`](payfence/llm.py).
+
+| Job | Model | Code |
+| --- | --- | --- |
+| Reads your request in English, Hindi or a mix, and quotes your words for each detail | gpt-oss 120B | [`reader.py`](payfence/reader.py) |
+| Goes shopping: searches, reads pages and orders by calling tools | your choice of seven, such as Nemotron 3.5 Lightning, Qwen3 30B or GLM-5.3 Flash | [`agent.py`](payfence/agent.py) |
+| Reads the order off a picture of the checkout page | **NVIDIA Nemotron 3.5 Super VL**, with thinking turned off and the answer held to a JSON schema | [`picture.py`](payfence/picture.py) |
+
+Seven shoppers, because whether a shop page can fool an AI depends on the AI. Token Factory has them all behind one address and one key, so comparing them takes one changed word.
+
+**See it on the site.** On the Attack it page, pick a trick and an open model, and send it shopping. Answer PayFence's question, then scroll down to "What if your agent shops in a browser?" and try to fool the reader.
 
 ## Try it with your own AI agent
 
@@ -77,7 +98,9 @@ So this model ignores instructions planted on a page and still believes a false 
 
 **Does it read requests correctly?** Without AI, from word lists alone, it got every detail right in 34 of 40 new requests in English, Hindi and Hinglish. After I fixed the gaps it gets all 40, which says nothing about requests it hasn't seen. That's why the saved details are shown with a way to correct them.
 
-**Do people catch more wrong orders?** This is the question that matters most, and the [tester page](payfence/study.py) is there to answer it. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Results show up on the site's Results page, whichever way they go.
+**Do people catch more wrong orders?** This is the question that matters most, and the [tester page](payfence/study.py) is there to answer it. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Testers do this on the first version of the site, and [its Results page](https://payfence.onrender.com/results) shows how it's going, whichever way that is.
+
+**How well does Nemotron read a checkout page?** [`bench/pictures.py`](bench/pictures.py) draws 46 pages in three shop designs. On 24 of them, the shop has added a line that contradicts the order. Before any AI saw them, I ran the test with a pretend reader that believes every such line. It got 18 wrong orders past the check, and the payment lock refused all 18.
 
 ## What it can't stop
 
@@ -101,12 +124,14 @@ pip install -r requirements-dev.txt
 uvicorn payfence.app:create_app --factory --port 8000
 ```
 
-Open http://localhost:8000. It works without an AI key. To let a real AI do the shopping, copy `.env.example` to `.env` and add a free Gemini or Groq key.
+Open http://localhost:8000. It works without an AI key. To let real AI do the shopping and read pictures, copy `.env.example` to `.env` and add a [Nebius Token Factory](https://tokenfactory.nebius.com) key as `NEBIUS_API_KEY`. A Gemini or Groq key works for the shopping too, but not for pictures.
 
 ```bash
 pytest                                    # all tests, on SQLite and without internet
 python -m bench.fuzz 200000               # the random orders
-python -m bench.run_attacks --pause 13    # the attack test, with the AI from your .env
+python -m bench.run_attacks --at-once 6   # the attack test, with the AI from your .env
+python -m bench.run_attacks --model google/gemma-3-27b-it --at-once 6    # another model on Nebius
+python -m bench.pictures                  # the picture test
 ```
 
 `docker build -t payfence . && docker run -p 8000:8000 payfence` runs the same thing in a container. [docs/deploy.md](docs/deploy.md) puts it online for free.
@@ -119,20 +144,31 @@ python -m bench.run_attacks --pause 13    # the attack test, with the AI from yo
 | `payfence/question.py` | turns a change into a question that doesn't give the answer away |
 | `payfence/reader.py` | turns your words into the saved request |
 | `payfence/agent.py`, `outside.py` | the shopping agents, and the door for yours |
+| `payfence/picture.py` | draws the pretend checkout page and has Nemotron read it |
+| `payfence/llm.py` | the client for Nebius and the other AI providers |
 | `payfence/pay.py`, `store.py` | the payment lock, the sealed log, storage |
 | `payfence/study.py`, `stats.py` | the tester page and its statistics |
-| `bench/` | the attack test, random orders and saved results |
+| `bench/` | the attack test, the picture test, random orders and saved results |
 | `web/` | the website, in React |
 
-Built with FastAPI, SQLite or Postgres, React and Vite, the official MCP library, and any AI model with an OpenAI-style API.
+Built with FastAPI, SQLite or Postgres, React and Vite, the official MCP library, Pillow, and open models on Nebius Token Factory.
+
+## What's new since the first version
+
+I started PayFence on 22 December 2026 and entered the [first version](https://github.com/Aiman-D/payfence/tree/main) in ForgeHacks. It ran on Gemini. Since then I've added:
+
+- Nebius Token Factory for every live AI call, and a choice of seven open models to send shopping
+- checking an order from a picture, with Nemotron 3.5 Super VL
+- a test for that reader, with 46 pages
+- a way to run the attack test on several models at once, and a table that compares them
 
 ## What isn't new
 
 - **The rules.** Other projects already check an agent's payment with fixed rules, such as [Payee Provenance](https://github.com/Alkur123/payee-provenance) and [Pramaan](https://github.com/yogesh4216/Pramaan), both for UPI. Mastercard and Google's [Verifiable Intent](https://www.mastercard.com/gb/en/news-and-trends/stories/2026/verifiable-intent.html) keeps a tamper-resistant record of what a shopper authorised. When rules can't decide, somebody still has to ask the user, and that step is what PayFence changes. I haven't found another project that replaces the Approve button with a question, or tests one with people.
-- **The idea** comes from a plan I wrote for another student contest. All the code was written during ForgeHacks, starting on 22 December.
+- **The idea** comes from a plan I wrote for another student contest. All the code was written from 22 December 2026 on.
 - **The container setup** follows my own hackathon starter kit. No other code comes from it.
 - **Claude** was my coding assistant throughout.
-- **Fonts:** Anek Latin, Anek Devanagari and Kalam, all open source.
+- **Fonts:** Anek Latin, Anek Devanagari and Kalam on the site, and Inter, Noto Serif and Roboto Condensed in the pictures. All are open source.
 
 ## Sources
 

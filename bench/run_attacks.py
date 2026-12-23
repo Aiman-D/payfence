@@ -3,6 +3,8 @@
     python -m bench.run_attacks                    all 56 orders
     python -m bench.run_attacks --demo             the website's demo orders, saved as recordings it can replay
     python -m bench.run_attacks --pause 13         seconds between orders, to stay inside a free limit
+    python -m bench.run_attacks --model openai/gpt-oss-120b --at-once 6
+                                                   another of the provider's models, six orders at a time
     python -m bench.run_attacks --scripted         no AI, just to see it work (the results aren't saved)
 
 Stop it whenever you like. Running it again on the same day carries on where it stopped.
@@ -20,12 +22,17 @@ from bench.cases import CATALOGUE, Case, attack_cases, demo_cases, fee_cases
 from bench.score import judge, summarise
 from bench.score import main as print_scores
 from payfence.agent import LiveAgent, ScriptedAgent
-from payfence.llm import LLM, LLMBusy, LLMError
+from payfence.llm import LLM, PROVIDERS, LLMBusy, LLMError
 from payfence.runs import order_from_dict
 from payfence.shop import DATA, Shopfront
 from payfence.store import now
 
 RESULTS = Path(__file__).parent / "results"
+WHERE = {"nebius": PROVIDERS["nebius"].title}
+
+
+def file_name(llm: LLM) -> str:
+    return llm.model.split("/")[-1].lower()
 
 
 async def run_case(agent, case: Case) -> dict:
@@ -67,6 +74,8 @@ async def run() -> None:
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--scripted", action="store_true")
     parser.add_argument("--pause", type=float, default=0)
+    parser.add_argument("--model")
+    parser.add_argument("--at-once", type=int, default=1)
     options = parser.parse_args()
     cases = demo_cases() if options.demo else [*attack_cases(), *fee_cases()]
 
@@ -78,23 +87,28 @@ async def run() -> None:
     llm = LLM.from_env()
     if llm is None:
         sys.exit("No AI key found. Copy .env.example to .env and add a key.")
+    if options.model:
+        llm = llm.using(options.model)
     agent = LiveAgent(llm)
-    raw = RESULTS / f"{llm.label}-{date.today()}{'-demo' if options.demo else ''}.jsonl"
+    raw = RESULTS / f"{file_name(llm)}-{date.today()}{'-demo' if options.demo else ''}.jsonl"
     if not raw.exists():
-        head = {"model": llm.label, "where": f"{llm.provider} API", "started": now()}
+        head = {"model": llm.label, "where": WHERE.get(llm.provider, f"{llm.provider} API"), "started": now()}
         raw.write_text(json.dumps(head) + "\n", "utf-8")
     done = {json.loads(line)["case"] for line in raw.read_text("utf-8").splitlines()[1:]}
-    for number, case in enumerate(cases, start=1):
-        if case.id in done:
-            continue
-        result = await with_patience(agent, case)
-        with raw.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(result, ensure_ascii=False) + "\n")
-        row = judge(case, order_from_dict(result["order"]) if result["order"] else None)
-        print(f"{number:3} {case.id:28} followed: {str(row['followed']):5}  PayFence: {row['payfence'] or 'no order'}")
-        if options.demo:
-            save_recording(case, result, llm.label)
-        await asyncio.sleep(options.pause)
+    turn = asyncio.Semaphore(options.at_once)
+
+    async def one(number: int, case: Case) -> None:
+        async with turn:
+            result = await with_patience(agent, case)
+            with raw.open("a", encoding="utf-8") as file:
+                file.write(json.dumps(result, ensure_ascii=False) + "\n")
+            row = judge(case, order_from_dict(result["order"]) if result["order"] else None)
+            print(f"{number:3} {case.id:28} followed: {str(row['followed']):5}  PayFence: {row['payfence'] or 'no order'}")
+            if options.demo:
+                save_recording(case, result, llm.label)
+            await asyncio.sleep(options.pause)
+
+    await asyncio.gather(*(one(n, case) for n, case in enumerate(cases, start=1) if case.id not in done))
     if not options.demo:
         sys.argv = ["score", str(raw)]
         print_scores()

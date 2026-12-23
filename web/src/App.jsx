@@ -71,7 +71,7 @@ export default function App() {
       <main><Page key={current.path} lang={lang} setLang={setLang} /></main>
       {!testerLink && (
         <footer>
-          <p>A student project for ForgeHacks, December 2026. Every shop, product, address and payment here is made up.</p>
+          <p>A student project. The first version was built for ForgeHacks, and this one uses open models on Nebius Token Factory. Every shop, product, address and payment here is made up.</p>
           {REPOSITORY && <p><a href={REPOSITORY}>Read the code</a></p>}
         </footer>
       )}

@@ -11,7 +11,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from payfence.app import first_page, load_attack_results
+from payfence.app import first_page, load_summaries
 from payfence.runs import Engine
 from payfence.settings import ROOT, Settings
 from payfence.store import Store
@@ -91,7 +91,7 @@ async def main() -> None:
         "runs": runs,
         "practice": [practice(turn, engine) for turn in range(3)],
         "screens": SCREENS,
-        "results": {"testers": nobody.results(), "attacks": load_attack_results()},
+        "results": {"testers": nobody.results(), "attacks": load_summaries(), "pictures": load_summaries("pictures")},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(saved, ensure_ascii=False, separators=(",", ":")), "utf-8")

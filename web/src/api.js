@@ -38,6 +38,7 @@ export const answer = (run, option) => json(`/runs/${run.id}/answer`, { option }
 export const fix = (run) => json(`/runs/${run.id}/fix`, {})
 export const swap = (run) => json(`/runs/${run.id}/swap`, {})
 export const getLog = (run) => json(`/runs/${run.id}/log`)
+export const fromPicture = (run, note) => json(`/runs/${run.id}/picture`, { note })
 
 export const startStudy = (code, lang) => json('/study', { code, lang })
 export const answerStudy = (session, n, choice, ms) => json(`/study/${session}/answer`, { n, choice, ms })

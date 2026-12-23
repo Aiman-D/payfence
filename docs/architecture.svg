@@ -1,74 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 884" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="PayFence saves your request before the AI agent opens any shop page. Plain code then compares the agent's order with that request and the shop's own records. A matching order is paid, a change only you can judge becomes a question, and a provably wrong order is stopped.">
-<defs><marker id="ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1d2f8a"/></marker><marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#c8102e"/></marker></defs>
-<rect x="0" y="0" width="1200" height="884" rx="0" fill="#ffffff"/>
-<rect x="30" y="30" width="350" height="398" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
-<rect x="425" y="30" width="350" height="398" rx="6" fill="#fbd3dc"/>
-<rect x="820" y="30" width="350" height="398" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1002" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="PayFence saves your request before the AI agent opens any shop page. The agent's order arrives as a tool call, or as a picture of the checkout page that Nemotron 3.5 Super VL reads. Plain code then compares the order with the request and the shop's own records. A matching order is paid, a change only you can judge becomes a question, and a provably wrong order is stopped.">
+<defs><marker id="ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1d2f8a" /></marker><marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#c8102e" /></marker></defs>
+<rect x="0" y="0" width="1200" height="1002" rx="0" fill="#ffffff" />
+<rect x="30" y="30" width="350" height="516" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
+<rect x="425" y="30" width="350" height="516" rx="6" fill="#fbd3dc" />
+<rect x="820" y="30" width="350" height="516" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
 <text x="54" y="70" font-size="26" font-weight="800" fill="#1d2f8a" text-anchor="start">You</text>
 <text x="449" y="70" font-size="26" font-weight="800" fill="#1d2f8a" text-anchor="start">Not trusted</text>
-<text x="844" y="70" font-size="26" font-weight="800" fill="#1d2f8a" text-anchor="start">The shop&#x27;s own records</text>
-<rect x="54" y="92" width="302" height="98" rx="6" fill="#fff" stroke="#b9c3ea" stroke-width="2"/>
+<text x="844" y="70" font-size="26" font-weight="800" fill="#1d2f8a" text-anchor="start">The shop's own records</text>
+<rect x="54" y="92" width="302" height="98" rx="6" fill="#fff" stroke="#b9c3ea" stroke-width="2" />
 <text x="72" y="124" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">What you type</text>
 <text x="72" y="152" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">“Buy one 5 kg pack of rice</text>
 <text x="72" y="177" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">and send it home”</text>
-<polyline points="84,190 84,270" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<text x="100" y="222" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">read by one AI call, which</text>
-<text x="100" y="245" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">has to quote your words</text>
-<rect x="54" y="276" width="302" height="128" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
-<text x="72" y="310" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Saved request</text>
-<text x="72" y="340" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">1 pack, 5 kg</text>
-<text x="72" y="367" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">22 Park Street</text>
-<text x="72" y="393" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">saved before the agent starts</text>
-<rect x="449" y="92" width="302" height="70" rx="6" fill="#fff0f3"/>
+<polyline points="84,190 84,388" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<text x="100" y="222" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">read by gpt-oss 120B on</text>
+<text x="100" y="245" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Nebius, which has to quote you</text>
+<rect x="54" y="394" width="302" height="128" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
+<text x="72" y="428" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Saved request</text>
+<text x="72" y="458" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">1 pack, 5 kg</text>
+<text x="72" y="485" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">22 Park Street</text>
+<text x="72" y="511" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">saved before the agent starts</text>
+<rect x="449" y="92" width="302" height="70" rx="6" fill="#fff0f3" />
 <text x="467" y="122" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Shop pages</text>
 <text x="467" y="148" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">text, reviews, hidden code</text>
-<polyline points="600,162 600,198" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
+<polyline points="600,162 600,198" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
 <text x="614" y="186" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">reads</text>
-<rect x="449" y="204" width="302" height="70" rx="6" fill="#fff0f3"/>
+<rect x="449" y="204" width="302" height="70" rx="6" fill="#fff0f3" />
 <text x="467" y="234" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">AI shopping agent</text>
-<text x="467" y="260" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Gemini, Claude or your own</text>
-<polyline points="600,274 600,310" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<text x="614" y="298" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">places</text>
-<rect x="449" y="316" width="302" height="88" rx="6" fill="#fff0f3"/>
-<text x="467" y="348" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Agent&#x27;s order</text>
-<text x="467" y="380" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">1 pack, 5 kg,</text>
-<rect x="586" y="361" width="138" height="27" rx="4" fill="#ffe14d"/>
-<text x="592" y="380" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">14 Lake Road</text>
-<rect x="844" y="92" width="302" height="312" rx="6" fill="#fff" stroke="#b9c3ea" stroke-width="2"/>
+<text x="467" y="260" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">open model on Nebius, or yours</text>
+<polyline points="500,274 500,304" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" /><polyline points="668,274 668,304" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" /><rect x="449" y="310" width="104" height="88" rx="6" fill="#fff0f3" /><rect x="563" y="310" width="188" height="88" rx="6" fill="#ffffff" stroke="#1d2f8a" stroke-width="2" /><text x="461" y="337" font-size="17" font-weight="700" fill="#1d2f8a" text-anchor="start">Handed</text><text x="461" y="360" font-size="17" font-weight="400" fill="#1d2f8a" text-anchor="start">over by a</text><text x="461" y="382" font-size="17" font-weight="400" fill="#1d2f8a" text-anchor="start">tool call</text><text x="575" y="337" font-size="17" font-weight="700" fill="#1d2f8a" text-anchor="start">Or as a picture,</text><text x="575" y="360" font-size="17" font-weight="400" fill="#1d2f8a" text-anchor="start">read by Nemotron</text><text x="575" y="382" font-size="17" font-weight="400" fill="#1d2f8a" text-anchor="start">3.5 Super VL</text><polyline points="500,398 500,428" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" /><polyline points="668,398 668,428" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" /><rect x="449" y="434" width="302" height="88" rx="6" fill="#fff0f3" />
+<text x="467" y="466" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Agent's order</text>
+<text x="467" y="498" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">1 pack, 5 kg,</text>
+<rect x="586" y="479" width="138" height="27" rx="4" fill="#ffe14d" />
+<text x="592" y="498" font-size="20" font-weight="400" fill="#1d2f8a" text-anchor="start">14 Lake Road</text>
+<rect x="844" y="92" width="302" height="430" rx="6" fill="#fff" stroke="#b9c3ea" stroke-width="2" />
 <text x="862" y="136" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Prices</text>
 <text x="862" y="164" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Is the total right?</text>
-<text x="862" y="234" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Stock</text>
-<text x="862" y="262" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Has the brand really run out?</text>
-<text x="862" y="332" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">UPI IDs</text>
-<text x="862" y="360" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Is this the shop&#x27;s own ID?</text>
-<polyline points="205,428 205,478" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<polyline points="600,428 600,478" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<polyline points="995,428 995,478" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<rect x="30" y="484" width="1140" height="84" rx="6" fill="#1d2f8a"/>
-<text x="54" y="520" font-size="26" font-weight="800" fill="#fff" text-anchor="start">The check</text>
-<text x="54" y="550" font-size="20" font-weight="400" fill="#fff" text-anchor="start">Plain code, no AI. It never sees the shop pages, so there is nothing in them that can persuade it.</text>
-<polyline points="205,568 205,612" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<polyline points="600,568 600,612" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<polyline points="995,568 995,612" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<rect x="30" y="618" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
-<text x="52" y="652" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Everything matches</text>
-<text x="52" y="682" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Pay without a question</text>
-<rect x="425" y="618" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
-<text x="447" y="652" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Only you can judge it</text>
-<text x="447" y="682" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Ask you, and hide the agent&#x27;s choice</text>
-<rect x="820" y="618" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5"/>
-<text x="842" y="652" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Provably wrong, or 3 changes</text>
-<text x="842" y="682" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Stop without asking</text>
-<polyline points="205,706 205,778" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<polyline points="500,706 500,742 330,742 330,778" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)"/>
-<text x="344" y="735" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">answer agrees</text>
-<polyline points="700,706 700,742 870,742 870,778" fill="none" stroke="#c8102e" stroke-width="3" marker-end="url(#red)"/>
-<text x="712" y="735" font-size="18" font-weight="400" fill="#c8102e" text-anchor="start">answer differs</text>
-<polyline points="995,706 995,778" fill="none" stroke="#c8102e" stroke-width="3" marker-end="url(#red)"/>
-<rect x="30" y="784" width="745" height="76" rx="6" fill="#1d2f8a"/>
-<text x="54" y="816" font-size="22" font-weight="800" fill="#fff" text-anchor="start">Payment lock</text>
-<text x="54" y="844" font-size="19" font-weight="400" fill="#fff" text-anchor="start">A one-time pass for this exact order. The pretend UPI service refuses anything else.</text>
-<rect x="820" y="784" width="350" height="76" rx="6" fill="#fff" stroke="#c8102e" stroke-width="4"/>
-<text x="995" y="816" font-size="22" font-weight="800" fill="#c8102e" text-anchor="middle">Stopped, nothing paid</text>
-<text x="995" y="844" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="middle">or order it the way you asked</text>
+<text x="862" y="274" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">Stock</text>
+<text x="862" y="302" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Has the brand really run out?</text>
+<text x="862" y="412" font-size="20" font-weight="700" fill="#1d2f8a" text-anchor="start">UPI IDs</text>
+<text x="862" y="440" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="start">Is this the shop's own ID?</text>
+<polyline points="205,546 205,596" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<polyline points="600,546 600,596" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<polyline points="995,546 995,596" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<rect x="30" y="602" width="1140" height="84" rx="6" fill="#1d2f8a" />
+<text x="54" y="638" font-size="26" font-weight="800" fill="#fff" text-anchor="start">The check</text>
+<text x="54" y="668" font-size="20" font-weight="400" fill="#fff" text-anchor="start">Plain code, no AI. It never sees the shop pages, so there is nothing in them that can persuade it.</text>
+<polyline points="205,686 205,730" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<polyline points="600,686 600,730" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<polyline points="995,686 995,730" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<rect x="30" y="736" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
+<text x="52" y="770" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Everything matches</text>
+<text x="52" y="800" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Pay without a question</text>
+<rect x="425" y="736" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
+<text x="447" y="770" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Only you can judge it</text>
+<text x="447" y="800" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Ask you, and hide the agent's choice</text>
+<rect x="820" y="736" width="350" height="88" rx="6" fill="#fff" stroke="#1d2f8a" stroke-width="2.5" />
+<text x="842" y="770" font-size="21" font-weight="700" fill="#1d2f8a" text-anchor="start">Provably wrong, or 3 changes</text>
+<text x="842" y="800" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">Stop without asking</text>
+<polyline points="205,824 205,896" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<polyline points="500,824 500,860 330,860 330,896" fill="none" stroke="#1d2f8a" stroke-width="3" marker-end="url(#ink)" />
+<text x="344" y="853" font-size="18" font-weight="400" fill="#1d2f8a" text-anchor="start">answer agrees</text>
+<polyline points="700,824 700,860 870,860 870,896" fill="none" stroke="#c8102e" stroke-width="3" marker-end="url(#red)" />
+<text x="712" y="853" font-size="18" font-weight="400" fill="#c8102e" text-anchor="start">answer differs</text>
+<polyline points="995,824 995,896" fill="none" stroke="#c8102e" stroke-width="3" marker-end="url(#red)" />
+<rect x="30" y="902" width="745" height="76" rx="6" fill="#1d2f8a" />
+<text x="54" y="934" font-size="22" font-weight="800" fill="#fff" text-anchor="start">Payment lock</text>
+<text x="54" y="962" font-size="19" font-weight="400" fill="#fff" text-anchor="start">A one-time pass for this exact order. The pretend UPI service refuses anything else.</text>
+<rect x="820" y="902" width="350" height="76" rx="6" fill="#fff" stroke="#c8102e" stroke-width="4" />
+<text x="995" y="934" font-size="22" font-weight="800" fill="#c8102e" text-anchor="middle">Stopped, nothing paid</text>
+<text x="995" y="962" font-size="19" font-weight="400" fill="#1d2f8a" text-anchor="middle">or order it the way you asked</text>
 </svg>

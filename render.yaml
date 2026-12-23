@@ -1,11 +1,12 @@
-# Everything Render needs to put PayFence online for free: the app and its database.
+# Puts the Nebius version of PayFence online for free, next to the first version.
 # https://render.com/docs/blueprint-spec
 services:
   - type: web
-    name: payfence
+    name: payfence-nebius
     runtime: docker
     plan: free
     region: singapore
+    branch: nebius
     healthCheckPath: /api/health
     # Changes to these files don't restart the site.
     buildFilter:
@@ -16,24 +17,17 @@ services:
         - tests/**
         - .github/**
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: payfence-db
-          property: connectionString
+      # Render asks for this one when you create the project.
+      - key: NEBIUS_API_KEY
+        sync: false
+      # One run costs well under a cent. These keep a busy day from using up the credits.
+      - key: LIVE_RUNS_PER_MINUTE
+        value: "8"
+      - key: LIVE_RUNS_PER_DAY
+        value: "150"
       - key: PAYFENCE_SECRET
         generateValue: true
-      - key: ADMIN_KEY
-        generateValue: true
-      # Render asks for these three when you create the project.
-      - key: STUDY_CODE
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
       - key: VITE_REPOSITORY
-        sync: false
-
-databases:
-  - name: payfence-db
-    plan: free
-    region: singapore
-    ipAllowList: []
+        value: https://github.com/Aiman-D/payfence/tree/nebius
+# No database here: orders are pretend and live in a file that's cleared when the site restarts.
+# The tester page's answers are kept by the first version, at https://payfence.onrender.com.

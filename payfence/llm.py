@@ -10,6 +10,8 @@ import httpx
 
 from .settings import load_env
 
+MAX_REPLY = 4096  # tokens, for one answer on Nebius
+
 
 class LLMError(Exception):
     """The provider failed or answered with something unusable."""
@@ -31,7 +33,22 @@ class Provider:
     title: str
 
 
+# Open models on Nebius Token Factory that can call tools, so any of them can do the shopping. Cheapest first.
+# From https://tokenfactory.nebius.com/api/public/models_info, 22 December 2026.
+SHOPPERS = {
+    "nvidia/Nemotron-3_5-Lightning": "Nemotron 3.5 Lightning",
+    "Qwen/Qwen3-30B-A3B-Instruct-2507": "Qwen3 30B",
+    "google/gemma-3-27b-it": "Gemma 3 27B",
+    "openai/gpt-oss-120b": "gpt-oss 120B",
+    "zai-org/GLM-5.3-Flash": "GLM-5.3 Flash",
+    "nvidia/Nemotron-3.5-Super-VL": "Nemotron 3.5 Super VL",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": "DeepSeek V4.1 Flash",
+}
+# The model that reads pictures, see picture.py.
+EYES = "nvidia/Nemotron-3.5-Super-VL"
+
 PROVIDERS = {
+    "nebius": Provider("https://api.tokenfactory.nebius.com/v1", "NEBIUS_API_KEY", "openai/gpt-oss-120b", "Nebius Token Factory"),
     # One shopping trip takes about five requests. Google's free tier has room for about 500 a day with
     # Flash-Lite and about 20 with the bigger Flash models.
     "gemini": Provider("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-3.5-flash-lite", "Gemini"),
@@ -49,7 +66,7 @@ class LLM:
         base_url: str | None = None,
         api_key: str | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
-        timeout: float = 45,
+        timeout: float = 60,
     ):
         settings = PROVIDERS[provider]
         self.provider = provider
@@ -70,24 +87,47 @@ class LLM:
             return None
         if choice != "auto":
             return cls(choice, model, base)
-        for name in ("gemini", "groq", "custom"):
+        for name in ("nebius", "gemini", "groq", "custom"):
             if os.getenv(PROVIDERS[name].key_name or ""):
                 return cls(name, model, base)
         return None
 
+    def using(self, model: str) -> LLM:
+        """The same provider and key, with another model."""
+        return LLM(self.provider, model, self.base_url, self._key, self._transport, self._timeout)
+
+    def eyes(self) -> LLM | None:
+        """The model that reads pictures, if this provider has one."""
+        return self.using(EYES) if self.provider == "nebius" else None
+
+    @property
+    def shoppers(self) -> dict[str, str]:
+        """The other models a visitor may send shopping."""
+        return SHOPPERS if self.provider == "nebius" else {}
+
     @property
     def label(self) -> str:
-        return self.model.split("/")[-1]
+        return SHOPPERS.get(self.model) or self.model.split("/")[-1]
 
-    async def chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
-        """Send the conversation and return the assistant's message exactly as the provider sent it.
+    async def chat(self, messages: list[dict], tools: list[dict] | None = None, schema: dict | None = None) -> dict:
+        """Send the conversation and return the assistant's message.
 
         Callers must add that message to the conversation unchanged. Gemini 3 and later put a
         thought signature inside each tool call and reject the next request if it is missing.
+
+        `schema` asks for one JSON object of that shape, straight away and without thinking out loud first.
         """
         body: dict = {"model": self.model, "messages": messages}
         if tools:
             body |= {"tools": tools, "tool_choice": "auto"}
+        if self.provider == "nebius":
+            body["max_tokens"] = MAX_REPLY  # thinking counts towards this, and is paid for
+            if schema:
+                # Nemotron and most other open models think before they answer unless they're told not to.
+                body["chat_template_kwargs"] = {"enable_thinking": False}
+        if schema:
+            body["temperature"] = 0
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}}
         headers = {"Authorization": f"Bearer {self._key}"} if self._key else {}
         try:
             async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
@@ -99,9 +139,22 @@ class LLM:
         if response.status_code >= 400:
             raise LLMError(f"{self.provider} answered {response.status_code}: {response.text[:300]}")
         try:
-            return response.json()["choices"][0]["message"]
+            message = response.json()["choices"][0]["message"]
         except (ValueError, KeyError, IndexError, TypeError) as error:
             raise LLMError(f"{self.provider} sent an unexpected reply") from error
+        return without_thinking(message) if self.provider == "nebius" else message
+
+
+def without_thinking(message: dict) -> dict:
+    """Drop the model's thoughts, wherever its server put them, and the fields it left empty.
+
+    Open models are trained to see their earlier answers without the thoughts that led to them.
+    """
+    kept = {k: v for k, v in message.items() if v is not None and k not in ("reasoning", "reasoning_content")}
+    words = kept.get("content")
+    if isinstance(words, str) and "</think>" in words:
+        kept["content"] = words.rsplit("</think>", 1)[1].strip()
+    return {**kept, "content": kept.get("content") or ""}
 
 
 def _seconds(value: str | None) -> float | None:

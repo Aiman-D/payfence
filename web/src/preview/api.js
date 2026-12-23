@@ -29,6 +29,7 @@ export const answer = (run, option) => state(run, `${run.path}/${option}`)
 export const fix = (run) => state(run, `${run.path}/fix`)
 export const swap = (run) => soon({ result: saved.runs[run.key].states[run.path].swap })
 export const getLog = (run) => soon(saved.runs[run.key].states[run.path].log)
+export const fromPicture = () => Promise.reject(new ApiError('Not in the preview'))
 
 let round = Math.floor(Math.random() * saved.practice.length)
 let given = {}

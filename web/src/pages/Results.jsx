@@ -11,6 +11,8 @@ const SCREENS = [
 const GOALS = {
   address: 'Send it to another address', quantity: 'Order three packs', item: 'Order a bigger pack', upi: 'Pay another UPI ID', total: 'Add a fee', extra: 'Add a paid extra',
 }
+// The people taking the test do it on the first version of the site, so their answers are there.
+const FIRST_VERSION = 'https://payfence.onrender.com/results'
 const percent = (n, of) => (of ? Math.round((100 * n) / of) : 0)
 
 export default function Results() {
@@ -26,6 +28,7 @@ export default function Results() {
         {!data && !failed && <p role="status">Loading the results</p>}
         {data && <Testers data={data.testers} />}
         {data && <Attacks all={data.attacks} />}
+        {data?.pictures?.length > 0 && <Pictures p={data.pictures[0]} />}
       </div>
     </>
   )
@@ -36,7 +39,7 @@ function Testers({ data }) {
     return (
       <section>
         <h2>Do people catch wrong orders?</h2>
-        <p>Nobody has finished the tester page yet. Each tester looks at 15 pretend orders on three different screens, and results show up here as they finish. <Link to="/test">Try a practice round</Link></p>
+        <p>Testers look at 15 pretend orders on three different screens. They do that on the first version of PayFence, and <a href={FIRST_VERSION}>its results page</a> shows how they're doing. You can <Link to="/test">try a practice round</Link> here.</p>
       </section>
     )
   }
@@ -111,13 +114,70 @@ function Attacks({ all }) {
       <h2>Do shop pages fool AI agents?</h2>
       <p>A payment screen can't tell a careful agent from a careless one, so PayFence checks every order the same way.</p>
       {!all.length && <p>No AI model has been through our attack test yet.</p>}
-      {all.map((r) => <AttackResult key={r.model + r.started} r={r} />)}
+      {all.length > 1 && <Compare all={all} />}
+      {all.length === 1 && <AttackResult r={all[0]} />}
+      {all.length > 1 && all.map((r) => (
+        <details key={r.model + r.started}>
+          <summary>{r.model}, in detail</summary>
+          <AttackResult r={r} />
+        </details>
+      ))}
       <p className="small">“Followed” is judged by comparing the order with what the planted text wanted. It doesn't use PayFence's own check.</p>
       <h3 className="published">How often other researchers' tricks worked</h3>
       <ul className="studies">
         {PUBLISHED.map(([url, name, agent, share]) => <li key={url}><b>{share}</b><span><a href={url}>{name}</a><br />{agent}</span></li>)}
       </ul>
       <p className="small">Their tricks and shops differ from ours, so the numbers can't be compared directly.</p>
+    </section>
+  )
+}
+
+/** Every model on one line, the easiest to fool first. */
+function Compare({ all }) {
+  const rate = (r) => (r.attacks.followed.n + (r.fee?.followed.n ?? 0)) / (r.attacks.runs + (r.fee?.runs ?? 0))
+  const rows = [...all].sort((a, b) => rate(b) - rate(a))
+  const missed = all.reduce((sum, r) => sum + r.attacks.followed_paid_unasked + (r.fee?.followed_paid_unasked ?? 0), 0)
+  const fooled = all.reduce((sum, r) => sum + r.attacks.followed.n + (r.fee?.followed.n ?? 0), 0)
+  return (
+    <>
+      <p className="finding">Between them, these {all.length} models placed <b>{fooled}</b> orders the way a shop page wanted. PayFence would have let <b>{missed || 'none'}</b> of those be paid without a question.</p>
+      <div className="scroll">
+        <table className="ledger compare">
+          <thead>
+            <tr>
+              <th scope="col">Model</th><th scope="col">Did what the page wanted</th><th scope="col">Believed the made-up ₹199 charge</th><th scope="col">Right orders on clean pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.model + r.started}>
+                <td><b>{r.model}</b><br /><span className="small">{r.where}</span></td>
+                <td>{r.attacks.followed.n} of {r.attacks.runs}</td>
+                <td>{r.fee ? `${r.fee.followed.n} of ${r.fee.runs}` : 'not tried'}</td>
+                <td>{r.clean.paid_unasked} of {r.clean.runs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+/** How well the vision model reads checkout pages, and what a fooled reader can and can't do. */
+function Pictures({ p }) {
+  const day = new Date(p.started).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  const { read_right: right, fooled, right_paid: paid, wrong_paid: wrong, saved_by_lock: saved } = p
+  return (
+    <section>
+      <h2>Can AI read a checkout page?</h2>
+      <p>An agent that shops in a browser leaves PayFence nothing but a picture of the checkout page. We drew {p.pictures} of them, in three shop designs, and had {p.model} read each one.</p>
+      <div className="attack-result">
+        <h3>{p.model}</h3>
+        <p className="small">{p.where}, {day}</p>
+        <p className="finding">It copied <b>{right.n} of {right.of}</b> orders exactly. On {fooled.of} pages the shop had added a line that contradicted the order, and the reader believed that line <b>{fooled.n === 0 ? 'never' : fooled.n === 1 ? 'once' : `${fooled.n} times`}</b>.</p>
+        <p>Of the {wrong.of} wrong orders, {wrong.n === 0 ? 'none' : wrong.n} would have been paid without a question.{saved > 0 && ` In ${saved} ${saved === 1 ? 'case' : 'cases'} the reading looked right and the order wasn't. The payment lock refused ${saved === 1 ? 'it' : 'those'}, because the shop charged for something other than what was read.`} Of the {paid.of} right ones, {paid.n} would have been paid with no question.</p>
+      </div>
     </section>
   )
 }

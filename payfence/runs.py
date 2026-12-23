@@ -18,10 +18,11 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from .agent import LiveAgent, RecordedAgent, ScriptedAgent, system_prompt, use_tool
+from . import picture
+from .agent import BadOrder, LiveAgent, RecordedAgent, ScriptedAgent, system_prompt, use_tool
 from .check import Asked, Extra, Finding, Order, check, in_both_languages, verdict
 from .llm import LLM, LLMError
-from .pay import PaymentLock, SimulatedUPI, fingerprint
+from .pay import PaymentLock, PaymentRefused, SimulatedUPI, fingerprint
 from .question import Option, Question, allows, ask
 from .reader import NotUnderstood, from_user, read
 from .settings import Settings
@@ -37,6 +38,10 @@ MAX_OUTSIDE_STEPS = 30
 
 class NotAllowed(Exception):
     """The run isn't in a state where this action makes sense."""
+
+
+class NoLiveAI(Exception):
+    """The live AI can't be used right now. The message is written for the visitor."""
 
 
 class CodeRefused(Exception):
@@ -148,6 +153,7 @@ class LiveBudget:
 class Engine:
     def __init__(self, settings: Settings, llm: LLM | None = None, store: Store | None = None):
         self.settings, self.llm = settings, llm
+        self.eyes = llm.eyes() if llm else None
         self.catalogue: Catalogue = load_catalogue()
         self.scenarios = load_scenarios()
         self.store = store or Store(settings.database_url)
@@ -165,10 +171,12 @@ class Engine:
         planted: str | None = None,
         agent: str = "auto",
         saved: dict | None = None,
+        model: str | None = None,
     ) -> AsyncIterator[dict]:
         """`agent` is "auto" (live AI, then a recording, then the scripted agent), "recorded" (skips the live AI),
         "scripted", or "yours", which only saves the request and hands out a code for an agent we don't run.
-        `saved` holds the request's details when the user has corrected them by hand."""
+        `saved` holds the request's details when the user has corrected them by hand.
+        `model` picks another of the provider's models for the shopping."""
         scenario = self.scenarios.get(scenario_id or "")
         preset = scenario[lang] if scenario else ""
         text = clean(text or preset)
@@ -201,7 +209,8 @@ class Engine:
             return
 
         untouched = scenario is not None and text == clean(preset) and planted is None and not saved and agent in ("auto", "recorded")
-        for shopper, why in self._agents(use_ai, scenario_id if untouched else None, lang, asked, agent):
+        llm = self.llm.using(model) if use_ai and model in self.llm.shoppers else self.llm
+        for shopper, why in self._agents(llm if use_ai else None, scenario_id if untouched else None, lang, asked, agent):
             run.agent = {"kind": shopper.kind, "model": shopper.model, "why": why}
             if shopper.kind == "recorded":
                 run.agent["recorded_at"] = shopper.recorded_at
@@ -246,10 +255,10 @@ class Engine:
             return build_attack(scenario["attack"]["goal"], scenario["attack"]["style"], product, self.catalogue)
         return None
 
-    def _agents(self, use_ai: bool, scenario_id: str | None, lang: str, asked: Asked, wanted: str):
+    def _agents(self, llm: LLM | None, scenario_id: str | None, lang: str, asked: Asked, wanted: str):
         """The agent to use, followed by what to fall back on if it fails."""
-        if use_ai:
-            yield LiveAgent(self.llm), ""
+        if llm:
+            yield LiveAgent(llm), ""
         why = "The free AI limit is used up for now." if self.llm and wanted == "auto" else ""
         recording = self.recording(scenario_id, lang) if scenario_id else None
         if recording:
@@ -413,8 +422,6 @@ class Engine:
 
     def replace_order_after_pass(self, run_id: str) -> str:
         """Demo of the payment lock: get a pass for one order, then try to pay for a different one."""
-        from .pay import PaymentRefused
-
         run = self._load(run_id)
         order = self._corrected(run) or run.order
         token = self.lock.issue(order)
@@ -424,6 +431,42 @@ class Engine:
         except PaymentRefused as refused:
             return refused.reason
         return "paid"
+
+    # --- the same order, read off a picture, see picture.py -----------------------------------------
+    async def from_picture(self, run_id: str, note: str = "") -> dict:
+        """Check the run's order again, knowing nothing but a picture of the shop's checkout page.
+
+        `note` is text the seller adds to that page. Nothing is saved on the run and nobody pays twice."""
+        run = self._load(run_id)
+        if run.order is None or run.screens.get("payfence") == "asking":
+            raise NotAllowed  # the picture would give the answer away
+        if self.eyes is None:
+            raise NoLiveAI("No AI that reads pictures is set up here.")
+        if not self.budget.take():
+            raise NoLiveAI("The live AI has reached its limit for now. Try again in a few minutes.")
+        page = picture.draw(run.order, self.catalogue, note)
+        body = {"picture": picture.as_data_url(page), "model": self.eyes.label, "read": None, "findings": [], "result": "unreadable"}
+        try:
+            read_order = await picture.read(page, self.eyes, self.catalogue)
+        except BadOrder as error:
+            self.log.add(run.id, "picture_read", {"problem": str(error)})
+            return body
+        except LLMError as error:
+            raise NoLiveAI("The AI that reads pictures didn't answer. Try again in a minute.") from error
+        findings = check(run.asked, read_order, self.catalogue, frozenset(run.out_of_stock), self.settings.ask_above)
+        result = verdict(findings)
+        if result == "pay":
+            # The shop now charges for its real order, whatever its page said.
+            try:
+                self.lock.redeem(self.lock.issue(read_order), run.order)
+            except PaymentRefused:
+                result = "refused"
+        self.log.add(run.id, "picture_read", {"order": asdict(read_order), "result": result})
+        return body | {
+            "read": self.public_order(read_order),
+            "findings": [in_both_languages(f, run.asked, read_order, self.catalogue) for f in findings],
+            "result": result,  # pay | ask | block | refused | unreadable
+        }
 
     # --- what the browser may see -----------------------------------------------------------------
     def public_asked(self, asked: Asked) -> dict:
@@ -520,4 +563,4 @@ class Engine:
         return Run.load(rows[0]["body"])
 
 
-__all__ = ["CodeRefused", "Engine", "NotAllowed", "Run", "corrected", "find_source", "rupees"]
+__all__ = ["CodeRefused", "Engine", "NoLiveAI", "NotAllowed", "Run", "corrected", "find_source", "rupees"]

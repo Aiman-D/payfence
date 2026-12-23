@@ -32,6 +32,13 @@ export default function How() {
         <h2>It works with agents we didn't write</h2>
         <p>PayFence is also a server for MCP, the common way to give AI agents tools. You type your request into PayFence, hand your own agent an order code and answer the question yourself. The agent only learns whether the order was paid, never what was wrong with it. Otherwise it could keep changing the order until something got through. <Link to="/attack">Connect yours on the Attack it page.</Link></p>
 
+        <h2>It works from a picture too</h2>
+        <p>Many agents shop by using a web browser, so there is no tidy order to check, only a checkout page on the screen. A vision model, NVIDIA's Nemotron 3.5 Super VL, reads that page and copies the order out. The same plain code then checks it.</p>
+        <p>The page can lie to that model as well, so it's trusted no more than the agent is. It can only fill in an order and never says whether to pay. It isn't told what you asked for, so it can't tidy up its answer. And the payment pass covers exactly what it read: if the shop then charges for something else, the payment service refuses. <Link to="/attack">Try to fool it on the Attack it page</Link>, after sending an agent shopping.</p>
+
+        <h2>Which AI does the work</h2>
+        <p>Every live AI call on this site goes to Nebius Token Factory, which runs open models. One reads your request, one goes shopping, and Nemotron reads the pictures. You can choose the shopper yourself, and <Link to="/results">the results page</Link> shows how the ones we've tested did when a shop page tried to fool them.</p>
+
         <h2>What it can't stop</h2>
         <ul>
           <li>You pick the wrong answer yourself.</li>

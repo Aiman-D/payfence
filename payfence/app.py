@@ -19,8 +19,9 @@ from starlette.routing import Route
 from .check import MAX_ADDRESS_LENGTH, MAX_QUANTITY
 from .llm import LLM
 from .outside import mcp_endpoint
+from .picture import MAX_NOTE
 from .reader import MAX_REQUEST_LENGTH
-from .runs import MAX_PAGE_TEXT, Engine, NotAllowed
+from .runs import MAX_PAGE_TEXT, Engine, NoLiveAI, NotAllowed
 from .settings import ROOT, Settings
 from .shop import build_attack
 from .study import Study, StudyError
@@ -55,12 +56,19 @@ class StartRun(BaseModel):
     scenario: str | None = Field(None, max_length=40)
     page_text: str | None = Field(None, max_length=MAX_PAGE_TEXT)
     agent: Literal["auto", "recorded", "scripted", "yours"] = "auto"
+    model: str | None = Field(None, max_length=80)
     saved: SavedDetails | None = None
 
 
 class Decision(BaseModel):
     screen: Literal["ordinary", "warning"]
     pay: bool
+
+
+class Note(BaseModel):
+    """What the seller writes on the checkout page."""
+
+    note: str = Field("", max_length=MAX_NOTE)
 
 
 class Answer(BaseModel):
@@ -132,6 +140,10 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
     async def not_allowed(_request, _error):
         return JSONResponse({"detail": "This order has already been decided"}, 409)
 
+    @app.exception_handler(NoLiveAI)
+    async def no_live_ai(_request, error):
+        return JSONResponse({"detail": str(error)}, 503)
+
     @app.exception_handler(StudyError)
     async def study_problem(_request, error):
         return JSONResponse({"detail": str(error)}, 400)
@@ -160,7 +172,7 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
 
         async def stream():
             saved = body.saved.model_dump() if body.saved else None
-            async for event in engine.start(body.text, body.lang, body.scenario, body.page_text, body.agent, saved):
+            async for event in engine.start(body.text, body.lang, body.scenario, body.page_text, body.agent, saved, body.model):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no", "Cache-Control": "no-store"})
@@ -185,6 +197,12 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
     def swap(run_id: str):
         return {"result": engine.replace_order_after_pass(run_id)}
 
+    @app.post("/api/runs/{run_id}/picture")
+    async def from_picture(run_id: str, body: Note, request: Request):
+        if not run_limit.allow(visitor(request)):
+            raise HTTPException(429, "Too many runs. Wait a minute and try again.")
+        return await engine.from_picture(run_id, body.note)
+
     @app.get("/api/runs/{run_id}/log")
     def read_log(run_id: str):
         engine.get(run_id)
@@ -208,7 +226,7 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
 
     @app.get("/api/results")
     def results():
-        return {"testers": study.results(), "attacks": load_attack_results()}
+        return {"testers": study.results(), "attacks": load_summaries(), "pictures": load_summaries("pictures")}
 
     @app.get("/api/study.csv")
     def export(key: str = ""):
@@ -245,6 +263,9 @@ def first_page(engine: Engine) -> dict:
     return {
         "agent": {
             "live": engine.llm.label if engine.llm else None,
+            "models": [{"id": id_, "name": name} for id_, name in (engine.llm.shoppers if engine.llm else {}).items()],
+            "model": engine.llm.model if engine.llm else None,
+            "eyes": engine.eyes.label if engine.eyes else None,
             "recorded": {name: {"model": r["model"], "outcome": r["outcome"]} for name, r in engine.recordings().items()},
         },
         "scenarios": [_public_scenario(engine, s) for s in engine.scenarios.values()],
@@ -290,7 +311,7 @@ def site_address(request: Request) -> str:
     return f"{scheme}://{re.sub(r'[^A-Za-z0-9.:-]', '', request.headers.get('host', ''))}"
 
 
-def load_attack_results(folder: Path = ROOT / "bench" / "results") -> list[dict]:
-    """Every saved attack-test summary, newest first."""
-    found = [json.loads(p.read_text("utf-8")) for p in folder.glob("*.summary.json")]
+def load_summaries(kind: str = "", folder: Path = ROOT / "bench" / "results") -> list[dict]:
+    """Every saved summary of the attack test, or of the picture test, newest first."""
+    found = [json.loads(p.read_text("utf-8")) for p in (folder / kind).glob("*.summary.json")]
     return sorted(found, key=lambda r: r["finished"], reverse=True)
